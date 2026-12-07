@@ -165,9 +165,11 @@ class VoxelWorld:
                 triangles.extend(((start,start+1,start+2),(start,start+2,start+3)))
                 colors.extend((tint,tint,tint,tint))
         if not vertices:
-            return Entity(enabled=False)
+            empty = Entity(enabled=False, name=f"chunk-{cx}-{cz}")
+            empty.blocks = {}
+            return empty
         mesh = Mesh(vertices=vertices, triangles=triangles, colors=colors,
-                    mode="triangle", static=True, vertex_colors=True)
+                    mode="triangle", static=True)
         mesh.generate()
         entity = Entity(model=mesh, collider="mesh", name=f"chunk-{cx}-{cz}")
         entity.blocks = blocks
