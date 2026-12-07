@@ -132,7 +132,15 @@ class VoxelWorld:
         self.db.execute("INSERT OR REPLACE INTO block_edits(world,x,y,z,block) VALUES(?,?,?,?,?)",
                         (self.world_slot,x,y,z,block))
         self.db.commit()
-        self.rebuild_chunk(math.floor(x/CHUNK_SIZE), math.floor(z/CHUNK_SIZE))
+        cx, cz = math.floor(x/CHUNK_SIZE), math.floor(z/CHUNK_SIZE)
+        affected = {(cx,cz)}
+        if x % CHUNK_SIZE == 0: affected.add((cx-1,cz))
+        if x % CHUNK_SIZE == CHUNK_SIZE-1: affected.add((cx+1,cz))
+        if z % CHUNK_SIZE == 0: affected.add((cx,cz-1))
+        if z % CHUNK_SIZE == CHUNK_SIZE-1: affected.add((cx,cz+1))
+        for chunk in affected:
+            if chunk == (cx,cz) or chunk in self.chunks:
+                self.rebuild_chunk(*chunk)
 
     def _chunk_mesh(self, cx: int, cz: int) -> Entity:
         vertices, triangles, colors = [], [], []
