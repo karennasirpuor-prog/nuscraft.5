@@ -144,6 +144,9 @@ def input(key):
             except OSError as exc:
                 notify("اتصال LAN ناموفق بود: " + str(exc))
         return
+    if key == "m":
+        notify("صدا روشن شد" if game_audio.toggle() else "صدا خاموش شد")
+        return
     if key == "v":
         game_audio.play("hit")
         notify(creatures.attack_nearby(player,survival))
