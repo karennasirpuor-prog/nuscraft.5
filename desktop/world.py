@@ -122,7 +122,8 @@ class VoxelWorld:
         key = (x,y,z)
         if key in self.edits:
             return self.edits[key]
-        block = terrain_block(x,y,z)\n        return block if block else _tree_block(x,y,z)
+        block = terrain_block(x,y,z)
+        return block if block else _tree_block(x,y,z)
 
     def set_block(self, x: int, y: int, z: int, block: str | None) -> None:
         if y <= 0 or y >= WORLD_HEIGHT or abs(x) >= WORLD_HALF or abs(z) >= WORLD_HALF:
