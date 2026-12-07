@@ -38,7 +38,7 @@ jobs:
 
       - name: Package game engine
         run: |
-          pyinstaller --noconfirm --clean --windowed --onedir --paths desktop --collect-all ursina --collect-all panda3d --name NusCraft5Game --distpath dist/game --workpath build/game desktop/game.py
+          pyinstaller --noconfirm --clean --windowed --onedir --paths desktop --collect-all ursina --collect-all panda3d --collect-all numpy --name NusCraft5Game --distpath dist/game --workpath build/game desktop/game.py
 
       - name: Package launcher
         run: |
