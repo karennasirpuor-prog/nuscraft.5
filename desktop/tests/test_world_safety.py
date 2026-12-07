@@ -20,6 +20,17 @@ class WorldSafetyTests(unittest.TestCase):
         self.assertAlmostEqual(player.y, 5.06)
         self.assertEqual(player.velocity.y, 0)
 
+    def test_player_inside_solid_column_is_lifted_above_column(self):
+        class ColumnWorld:
+            def block_at(self, x, y, z):
+                return "stone" if 4 <= y <= 6 else None
+
+        player = SimpleNamespace(x=0.2, y=4.5, z=0.2, velocity=SimpleNamespace(y=-4))
+        changed = VoxelWorld.recover_player_if_embedded(ColumnWorld(), player)
+        self.assertTrue(changed)
+        self.assertAlmostEqual(player.y, 7.06)
+        self.assertEqual(player.velocity.y, 0)
+
     def test_player_above_block_is_not_teleported(self):
         player = SimpleNamespace(x=0.2, y=5.5, z=0.2, velocity=SimpleNamespace(y=0))
         changed = VoxelWorld.recover_player_if_embedded(FakeWorld(), player)
