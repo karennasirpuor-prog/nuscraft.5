@@ -21,3 +21,8 @@
 #touch-controls button{user-select:none;-webkit-user-select:none}
 #equipment{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #equipment button{min-width:120px}
+
+#net-panel{z-index:15;pointer-events:auto;color:#fff}
+#net-panel textarea{width:100%;resize:vertical;background:#0b1520;color:#e9f4f7;border:1px solid #ffffff44;border-radius:10px;padding:10px;font:11px monospace;direction:ltr}
+#net-panel p{line-height:1.8;color:#c5d5dc}
+#net-panel button{width:auto;min-width:125px;font-size:12px;padding:9px}
