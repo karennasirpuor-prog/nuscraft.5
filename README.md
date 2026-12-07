@@ -16,3 +16,6 @@ Procedural voxel terrain, trees, mountains, clouds, lighting, shadows, first-per
 
 ## Limitations
 This is an evolving prototype, not an official Minecraft product or a complete Minecraft-equivalent game. Crafting recipes, inventory/health systems, creatures, audio, mobile touch controls and multiplayer are not yet implemented. Offline availability begins only after the first successful online load and installation.
+
+## Python-powered creature AI
+The build pipeline runs `ai/train_brain.py` with Python's standard library to train a small creature-behavior classifier and export `ai/brain.json`. The browser bundles that model into the game, so creature decisions run locally in JavaScript and remain available offline; no Python server or internet connection is needed while playing. Timid creatures flee from nearby players, while hostile slimes approach when close.
