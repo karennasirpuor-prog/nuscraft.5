@@ -102,7 +102,7 @@ class AICompanion:
             self.agent.save()
 
     def _apply_vertical_motion(self, dt: float) -> None:
-        ground_y = self.height_at(round(self.body.x), round(self.body.z)) + 0.08
+        ground_y = self.height_at(round(self.body.x), round(self.body.z))
         if self.body.y > ground_y or self.vertical_velocity > 0:
             self.vertical_velocity -= 16.0 * dt
             self.body.y += self.vertical_velocity * dt
