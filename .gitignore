@@ -7,3 +7,8 @@ data/
 uploads/
 *.sqlite3
 .DS_Store
+
+# Desktop build outputs
+build/
+dist/
+*.spec
