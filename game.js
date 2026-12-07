@@ -34,7 +34,7 @@ const ray=new THREE.Raycaster();ray.far=7;let target=null;
 let survival;
 function saveSlot(slot,state){return saveWorld(slot,{survival:{...state,inv:{...state.inv}},edits:{...edits},player:{x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}})}
 async function loadSlot(slot){const d=await loadWorld(slot);if(!d)return null;for(const [k,t] of Object.entries(d.edits||{})){const [x,y,z]=k.split(',').map(Number);const old=world.get(k);if(old)removeBlock(old);if(t)addBlock(x,y,z,t,false);edits[k]=t}if(d.player){player.pos.set(d.player.x,d.player.y,d.player.z);player.yaw=d.player.yaw||0;player.pitch=d.player.pitch||0}return d.survival||null}
-function breakTarget(hit){const mesh=hit.object,type=mesh.userData.type;removeBlock(mesh);if(survival)survival.give(type==='grass'?'dirt':type,1);notify('بلوک شکسته شد')}
+function breakTarget(hit){const mesh=hit.object,type=mesh.userData.type,k=key(mesh.userData.x,mesh.userData.y,mesh.userData.z),speed=survival?.miningSpeed(type)||1;setTimeout(()=>{if(world.get(k)!==mesh)return;removeBlock(mesh);if(survival)survival.give(type==='grass'?'dirt':type,1);notify('بلوک شکسته شد')},Math.max(65,650/speed))}
 function placeTarget(hit,item){const block=['grass','dirt','stone','wood','leaves','brick','sand'].includes(item)?item:null;if(!block)return notify('این وسیله برای ساخت بلوک نیست');const n=hit.face.normal,p=hit.object.position.clone().add(n),x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(Math.abs(x-player.pos.x)<=1&&Math.abs(z-player.pos.z)<=1&&Math.abs(y-player.pos.y)<=2)return;if(survival?.state.inv[item]>0){addBlock(x,y,z,block);survival.state.inv[item]--;survival.render();notify('بلوک قرار گرفت')}}
 survival=createSurvival({getTarget:()=>{aim();return target},breakBlock:breakTarget,placeBlock:placeTarget,save:saveSlot,load:loadSlot,keys});
 
@@ -45,7 +45,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));camera.rotation.set(player.pitch,player.yaw,0,'YXZ')});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(/^Digit[1-6]$/.test(e.code))select(Number(e.code.slice(5))-1);if(e.code==='Space'&&player.onGround){player.vel.y=8.5;player.onGround=false}});
 document.addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('mousedown',e=>{if(!locked)return;aim();if(e.button===0&&target){breakTarget(target)}if(e.button===2&&target){placeTarget(target,types[selected])}});
+document.addEventListener('mousedown',e=>{if(!locked)return;aim();if(e.button===0&&target){breakTarget(target)}if(e.button===2&&target){placeTarget(target,survival?.state.selected||types[selected])}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelector('#play').onclick=()=>{menu.classList.add('hidden');hud.classList.remove('hidden');renderer.domElement.requestPointerLock();notify('به دنیای NusCraft خوش آمدی!')};
 document.querySelector('#how').onclick=()=>{menu.classList.add('hidden');help.classList.remove('hidden')};document.querySelector('#back').onclick=()=>{help.classList.add('hidden');menu.classList.remove('hidden')};
