@@ -6,7 +6,7 @@ const MAT={
  wood:new THREE.MeshStandardMaterial({color:0x95623b}),leaves:new THREE.MeshStandardMaterial({color:0x397d4a}),
  sand:new THREE.MeshStandardMaterial({color:0xd9c58b}),coal_ore:new THREE.MeshStandardMaterial({color:0x41494f}),
  iron_ore:new THREE.MeshStandardMaterial({color:0xb18a70}),gold_ore:new THREE.MeshStandardMaterial({color:0xe4b84c}),
- diamond_ore:new THREE.MeshStandardMaterial({color:0x47d7d1}),brick:new THREE.MeshStandardMaterial({color:0xa95f4c})
+ diamond_ore:new THREE.MeshStandardMaterial({color:0x47d7d1}),brick:new THREE.MeshStandardMaterial({color:0xa95f4c}),furnace:new THREE.MeshStandardMaterial({color:0x42494e,roughness:1}),torch:new THREE.MeshStandardMaterial({color:0xffa52f,emissive:0x8c3d08,emissiveIntensity:.8})
 };
 const GEO=new THREE.BoxGeometry(1,1,1),DUMMY=new THREE.Object3D();
 const key=(x,y,z)=>x+','+y+','+z;
