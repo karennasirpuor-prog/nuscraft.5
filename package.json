@@ -1,0 +1,16 @@
+{
+  "name": "nuscraft",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild game.js --bundle --minify --outfile=dist/game.js",
+    "check": "node --check game.js"
+  },
+  "dependencies": {
+    "three": "0.161.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}
