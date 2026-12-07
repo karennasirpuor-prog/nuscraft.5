@@ -44,7 +44,7 @@ The first launch creates local settings and save files under the current Windows
 
 ## In-game learning agent
 
-Press **B** to spawn an independent companion beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** again to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft7\\nuscraft7_companion_q.json`. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
+An independent learning companion now spawns automatically beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft7\\nuscraft7_companion_q.json`. The companion learns using its own saved Q-learning table; it is not the separate Persian NUS language model. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
 
 ## Local AI folder
 
@@ -58,4 +58,4 @@ This is an active migration, not a feature-complete release. The Python game has
 
 ## Windows build
 
-A GitHub Actions workflow is configured at `.github/workflows/nuscraft7-windows.yml`. It checks Python syntax, runs the survival unit tests, packages the game and launcher separately, assembles an offline application folder, and attempts to create an Inno Setup installer. A downloadable installer should only be considered ready after that workflow succeeds and the resulting build is tested on a clean Windows 10/11 machine.
+A GitHub Actions workflow is configured at `.github/workflows/nuscraft5-windows.yml`. It checks Python syntax, runs the survival unit tests, packages the game and launcher separately, assembles an offline application folder, and attempts to create an Inno Setup installer. A downloadable installer should only be considered ready after that workflow succeeds and the resulting build is tested on a clean Windows 10/11 machine.
