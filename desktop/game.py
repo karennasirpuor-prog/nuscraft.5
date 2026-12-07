@@ -77,7 +77,7 @@ settings = read_json(SETTINGS_FILE)
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
 Text("NUSCRAFT 5", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
-Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | M صدا | V حمله | E کوله‌پشتی",
+Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | M صدا | V حمله | E کوله‌پشتی | B هوش مصنوعی",
      position=(-0.86,-0.46), scale=0.62, color=color.white)
 stats_text = Text("", position=(0.35,0.46), scale=0.72, color=color.white)
 inventory_text = Text("", position=(-0.55,0.30), scale=0.68, color=color.white, background=True)
