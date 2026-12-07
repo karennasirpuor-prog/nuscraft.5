@@ -11,6 +11,8 @@ from ursina import (
     Text, raycast, time
 )
 from ursina.prefabs.first_person_controller import FirstPersonController
+from ursina.lights import DirectionalLight, AmbientLight
+from ursina.shaders import lit_with_shadows_shader
 
 from world import VoxelWorld, terrain_height, CHUNK_SIZE
 from survival import Survival, ITEMS, RECIPES
@@ -45,6 +47,10 @@ def survival_file(slot: str) -> Path:
 
 app = Ursina(title="NusCraft 5", borderless=False)
 window.color = color.rgb(125, 180, 205)
+Entity.default_shader = lit_with_shadows_shader
+AmbientLight(color=color.rgba(125,135,145,255))
+sun = DirectionalLight(shadows=False)
+sun.look_at(Vec3(-1,-1,-1))
 Sky()
 environment = Environment()
 
