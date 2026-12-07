@@ -10,7 +10,7 @@ function makeCreature(scene,x,z,timid){
  for(const side of [-1,1]){const eye=new THREE.Mesh(eyeGeo,eyeMat);eye.position.set(side*.17,1.25,-.9);group.add(eye)}
  const legs=[];for(const sx of [-.28,.28])for(const sz of [-.38,.38]){const leg=new THREE.Mesh(legGeo,timid?deerMat:slimeMat);leg.position.set(sx,.28,sz);leg.castShadow=true;group.add(leg);legs.push(leg)}
  group.position.set(x,0,z);scene.add(group);
- return {group,legs,timid,phase:Math.random()*6.28,dir:new THREE.Vector3(Math.random()-.5,0,Math.random()-.5).normalize(),speed:timid?2.5:1.55};
+ return {group,legs,timid,health:timid?8:14,maxHealth:timid?8:14,phase:Math.random()*6.28,dir:new THREE.Vector3(Math.random()-.5,0,Math.random()-.5).normalize(),speed:timid?2.5:1.55};
 }
 export function createCreatures(scene,heightAt){
  const list=[];
