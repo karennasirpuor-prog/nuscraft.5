@@ -1,36 +1,54 @@
-# NusCraft 5 — Windows desktop migration
+# NusCraft 5 — Windows desktop edition
 
-This folder is the beginning of the native Windows desktop version. The current browser implementation remains untouched as the feature reference while the game is ported to Python.
+This repository now contains the beginning of a native Python desktop edition alongside the original browser implementation. The browser files are retained as the compatibility reference; they have not been deleted.
 
-## Requirements
+## Target platform
 
-- Windows 10 or Windows 11, 64-bit
-- Python 3.11+
-- Packages from the repository root `requirements.txt`
+- Windows 10 and Windows 11, 64-bit
+- Python 3.11 for source development
+- PySide6 desktop launcher with QSS styling
+- Ursina/Panda3D 3D game runtime
+- Local SQLite world-edit storage and JSON player/survival saves
+- No browser window and no internet dependency during gameplay
 
 ## Run from source
+
+From the repository root in PowerShell:
 
 ```powershell
 py -m pip install -r requirements.txt
 py desktop/launcher.py
 ```
 
-The launcher uses PySide6 and QSS for its desktop settings UI. The game prototype uses Ursina/Panda3D and does not open a browser.
+The first launch creates local settings and save files under the current Windows user's AppData\Roaming\NusCraft5 folder.
+
+## Controls
+
+- WASD: move; mouse: look; Space: jump
+- Left click: mine the targeted block (tool speed affects mining time)
+- Right click: place the selected hotbar block
+- 1–8: choose grass, dirt, stone, wood, leaves, brick, furnace, or torch
+- Q: cycle through owned inventory items, including tools and food
+- E: show/hide inventory
+- F1–F12: craft one of the first twelve recipes while inventory is open
+- [ and ] then Enter: browse and craft recipes
+- F: eat selected food while inventory is open
+- G: equip selected armor while inventory is open
+- V: attack a nearby creature
+- F2/F3/F4: switch between three local world slots
+- F9: host a direct LAN session
+- F10: connect to the LAN IP saved in the launcher
 
 ## Local AI folder
 
-Use **Select AI folder** in the launcher to register the path to the complete local AI folder. The launcher stores only the folder path in the user's AppData settings file. It does not create, train, download, or pretend to load an AI model. The real model adapter will be connected when the separate AI project provides its final runtime interface.
+The launcher can register a complete local AI folder. At this stage it stores the selected folder path only. It does not create, train, download, or claim to load an AI model. The real loader must be connected to the separate AI project's agreed runtime format later.
 
-## Current migration status
+## Current implementation status
 
-The native Python scene is only an engine bootstrap. The previous JavaScript project contains the existing chunked world, survival, crafting, creatures, sound and LAN prototype. Those systems are not yet all ported to Python. Keep the existing root files intact until each corresponding desktop system has been implemented and tested.
+The desktop branch now contains streamed 16x16 voxel chunks, the legacy world's nominal coordinate bounds and 64-block height, procedural terrain/caves/ores/trees, bedrock, editable blocks saved in SQLite, three local save slots, survival statistics, inventory, crafting, tools and mining tiers, armor, food, basic creatures/combat/drops, generated offline audio, and experimental direct TCP LAN player/block synchronization.
 
-## Build a Windows executable
+This is an active migration, not a feature-complete release. The Python game has not yet been manually tested on Windows in this development environment. The old browser version includes additional details that still need parity work, such as distant mountain silhouettes, clouds/water presentation, a complete furnace smelting interface, richer creature behavior, and a polished inventory/equipment UI. LAN mode is an experimental one-peer local-network feature, not public internet matchmaking.
 
-After installing dependencies:
+## Windows build
 
-```powershell
-py -m PyInstaller --noconfirm --clean --windowed --name NusCraft5 desktop/launcher.py
-```
-
-The distributable build is produced under `dist/NusCraft5/`. A final installer and offline dependency bundling still need a separate packaging pass.
+A GitHub Actions workflow is configured at `.github/workflows/nuscraft5-windows.yml`. It checks Python syntax, runs the survival unit tests, packages the game and launcher separately, assembles an offline application folder, and attempts to create an Inno Setup installer. A downloadable installer should only be considered ready after that workflow succeeds and the resulting build is tested on a clean Windows 10/11 machine.
