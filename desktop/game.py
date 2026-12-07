@@ -1,4 +1,4 @@
-"""NusCraft 5 native desktop game entry point."""
+"""NusCraft 7 native desktop game entry point."""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,7 @@ from environment import Environment
 from ai_agent import LearningAgent
 from companion import AICompanion
 
-APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
+APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft7"
 APP_DIR.mkdir(parents=True, exist_ok=True)
 WORLD_DB = APP_DIR / "worlds.sqlite3"
 SETTINGS_FILE = APP_DIR / "settings.json"
@@ -47,7 +47,7 @@ def survival_file(slot: str) -> Path:
     return APP_DIR / f"survival-{slot}.json"
 
 
-app = Ursina(title="NusCraft 5", borderless=False)
+app = Ursina(title="NusCraft 7", borderless=False)
 window.color = color.rgb(125, 180, 205)
 Entity.default_shader = lit_with_shadows_shader
 AmbientLight(color=color.rgba(125,135,145,255))
@@ -60,7 +60,8 @@ world = VoxelWorld(WORLD_DB, active_slot)
 survival = Survival(read_json(survival_file(active_slot)))
 saved = read_json(player_file(active_slot))
 spawn_x, spawn_z = float(saved.get("x", 0)), float(saved.get("z", 0))
-spawn_y = float(saved.get("y", terrain_height(int(spawn_x), int(spawn_z)) + 3))
+surface_y = terrain_height(int(spawn_x), int(spawn_z)) + 2.5
+spawn_y = max(float(saved.get("y", surface_y)), surface_y)
 player = FirstPersonController(position=Vec3(spawn_x, spawn_y, spawn_z), speed=5)
 player.cursor.visible = False
 player.gravity = 0.8
@@ -68,7 +69,7 @@ player.gravity = 0.8
 creatures = CreatureSystem(terrain_height)
 game_audio = GameAudio()
 network = LanSession()
-agent = LearningAgent(APP_DIR / "nuscraft5_agent_q.json")
+agent = LearningAgent(APP_DIR / "nuscraft7_agent_q.json")
 agent_enabled = False
 agent_clock = 0.0
 companion = None
@@ -78,7 +79,7 @@ settings = read_json(SETTINGS_FILE)
 
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
-Text("NUSCRAFT 5", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
+Text("NUSCRAFT 7", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
 Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | M صدا | V حمله | E کوله‌پشتی | B همراه هوشمند | N کنترل آزمایشی",
      position=(-0.86,-0.46), scale=0.62, color=color.white)
 stats_text = Text("", position=(0.35,0.46), scale=0.72, color=color.white)
@@ -90,6 +91,7 @@ inventory_open = False
 recipe_index = 0
 last_chunk = None
 save_clock = 0.0
+ground_check_clock = 0.0
 status_clock = 0.0
 pending_mine = None
 
@@ -118,7 +120,8 @@ def switch_world(slot: str) -> None:
     survival = Survival(read_json(survival_file(active_slot)))
     saved_player = read_json(player_file(active_slot))
     x,z = float(saved_player.get("x",0)),float(saved_player.get("z",0))
-    y = float(saved_player.get("y",terrain_height(int(x),int(z))+3))
+    surface_y = terrain_height(int(x), int(z)) + 2.5
+    y = max(float(saved_player.get("y", surface_y)), surface_y)
     player.position = Vec3(x,y,z)
     player.velocity = Vec3(0,0,0)
     creatures = CreatureSystem(terrain_height)
@@ -162,7 +165,7 @@ def input(key):
             companion_y = terrain_height(round(companion_x), round(companion_z)) + 0.85
             companion = AICompanion(
                 Vec3(companion_x, companion_y, companion_z), terrain_height,
-                APP_DIR / "nuscraft5_companion_q.json"
+                APP_DIR / "nuscraft7_companion_q.json"
             )
             notify("همراه هوشمند مستقل وارد جهان شد")
         else:
@@ -255,7 +258,7 @@ def input(key):
 
 
 def update():
-    global last_chunk, save_clock, status_clock, network_clock, remote_player, pending_mine, agent_clock
+    global last_chunk, save_clock, ground_check_clock, status_clock, network_clock, remote_player, pending_mine, agent_clock
     chunk = (int(player.x // CHUNK_SIZE), int(player.z // CHUNK_SIZE))
     if chunk != last_chunk:
         world.update_around(player.x, player.z)
@@ -274,6 +277,11 @@ def update():
                 survival.give(drop,1)
                 notify("بلوک شکسته شد: " + block)
             pending_mine = None
+    ground_check_clock += time.dt
+    if ground_check_clock >= 0.10:
+        ground_check_clock = 0.0
+        if world.recover_player_if_embedded(player):
+            notify("جای بازیکن ایمن‌سازی شد")
     survival.tick(time.dt)
     creatures.update(player,survival)
     if companion is not None:
@@ -388,5 +396,10 @@ def on_exit():
 
 
 world.update_around(spawn_x,spawn_z)
+# Spawn the independent learning companion automatically in every new session.
+companion = AICompanion(
+    Vec3(spawn_x + 2, terrain_height(round(spawn_x + 2), round(spawn_z + 2)) + 0.85, spawn_z + 2),
+    terrain_height, APP_DIR / "nuscraft7_companion_q.json"
+)
 last_chunk = (int(spawn_x // CHUNK_SIZE),int(spawn_z // CHUNK_SIZE))
 app.run()
