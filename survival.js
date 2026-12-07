@@ -50,7 +50,7 @@ export function createSurvival({getTarget,breakBlock,placeBlock,save,load,keys})
  $('#save-world').onclick=async()=>{try{await save($('#world-slot').value,state);notifyLocal('جهان ذخیره شد')}catch{notifyLocal('ذخیره‌سازی در این مرورگر در دسترس نیست')}};
  $('#load-world').onclick=async()=>{try{const d=await load($('#world-slot').value);if(!d){notifyLocal('این خانه خالی است');return}Object.assign(state,d);render();notifyLocal('اطلاعات بقا بارگذاری شد')}catch{notifyLocal('بارگذاری ناموفق بود')}};
  function notifyLocal(t){let n=document.querySelector('#toast');if(n){n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),1300)}}
- root.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b){keys[b.dataset.key]=true;setTimeout(()=>keys[b.dataset.key]=false,160)}});
+ root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-key]');if(b){e.preventDefault();keys[b.dataset.key]=true;b.setPointerCapture?.(e.pointerId)}});root.addEventListener('pointerup',e=>{const b=e.target.closest('[data-key]');if(b)keys[b.dataset.key]=false});root.addEventListener('pointercancel',e=>{const b=e.target.closest('[data-key]');if(b)keys[b.dataset.key]=false});
  $('#touch-jump').onclick=()=>{keys.Space=true;setTimeout(()=>keys.Space=false,120)};
  $('#touch-break').onclick=()=>{const t=getTarget();if(t)breakBlock(t)};
  $('#touch-place').onclick=()=>{const t=getTarget();if(t)placeBlock(t,state.selected)};
