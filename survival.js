@@ -57,5 +57,5 @@ export function createSurvival({getTarget,breakBlock,placeBlock,save,load,keys})
  document.addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)panel.classList.toggle('hidden')});
  if(matchMedia('(pointer:coarse)').matches)$('#touch-controls').classList.add('visible');
  render();
- return {state,give,render,damage(n){state.health=Math.max(0,state.health-n);render()},feed(n){state.hunger=Math.min(20,state.hunger+n);render()},tick(dt){state.hunger=Math.max(0,state.hunger-dt*.025);if(state.hunger===0)state.health=Math.max(0,state.health-dt*.12);render()},miningSpeed(block){const it=ITEMS[state.selected];return it?.tool==='pickaxe'&&['stone','iron_ore'].includes(block)?it.speed:it?.tool==='axe'&&block==='wood'?it.speed:1}};
+ return {state,give,render,damage(n){state.health=Math.max(0,state.health-n);render()},feed(n){state.hunger=Math.min(20,state.hunger+n);render()},tick(dt){this._clock=(this._clock||0)+dt;if(this._clock>=1){const before=Math.floor(state.hunger);state.hunger=Math.max(0,state.hunger-this._clock*.025);if(state.hunger===0)state.health=Math.max(0,state.health-this._clock*.12);this._clock=0;if(Math.floor(state.hunger)!==before)render()}},miningSpeed(block){const it=ITEMS[state.selected];return it?.tool==='pickaxe'&&['stone','iron_ore'].includes(block)?it.speed:it?.tool==='axe'&&block==='wood'?it.speed:1}};
 }
