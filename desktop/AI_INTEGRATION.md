@@ -81,3 +81,10 @@ Bridge باید درون بازی Python اجرا شود و از همان توا
 Launcher دسکتاپ امکان انتخاب پوشه AI را دارد، اما در حال حاضر فقط مسیر پوشه را در تنظیمات ذخیره می‌کند. هنوز مدل را بارگذاری نمی‌کند و فرمانی به بازیکن نمی‌دهد. اسکریپت `ai/train_brain.py` برای رفتار ساده موجودات بازی است و عامل یادگیرنده بازیکن محسوب نمی‌شود.
 
 قبل از افزودن Bridge باید قراردادهای کنترلر Ursina و منطق update در `desktop/game.py` دقیقاً تست شوند. هر تغییر اجرایی باید همراه تست باشد.
+
+
+## Implemented starter agent (2026-12)
+
+The Python/Ursina runtime now includes `desktop/ai_agent.py`, a small tabular Q-learning controller. Press **B** to toggle it. It observes nearest hostile-creature distance/direction plus health and hunger; its bounded action set is forward, turn left/right, attack, jump, and wait. Rewards include distance progress, health changes, obstacle penalties, and successful hits. Its Q table is saved separately at `%APPDATA%/NusCraft5/nuscraft5_agent_q.json`.
+
+This is an initial in-game learning prototype, not a completed autonomous survival/building agent and not a loader for the existing Persian NUS model. The selected AI folder in the launcher remains a path-only setting. The existing NUS model, training scripts, and checkpoints are not imported, copied, or modified. Unit tests cover the action whitelist, Q updates, persistence, and observation discretization.
