@@ -17,6 +17,7 @@ from survival import Survival, ITEMS, RECIPES
 from creatures import CreatureSystem
 from audio import GameAudio
 from network import LanSession
+from environment import Environment
 
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -45,6 +46,7 @@ def survival_file(slot: str) -> Path:
 app = Ursina(title="NusCraft 5", borderless=False)
 window.color = color.rgb(125, 180, 205)
 Sky()
+environment = Environment()
 
 world = VoxelWorld(WORLD_DB, active_slot)
 survival = Survival(read_json(survival_file(active_slot)))
@@ -240,6 +242,7 @@ def update():
             pending_mine = None
     survival.tick(time.dt)
     creatures.update(player,survival)
+    environment.update(time.dt)
 
     for packet in network.poll():
         if packet.get("type") == "player":
@@ -290,6 +293,7 @@ def on_exit():
         world.close()
         game_audio.close()
         network.close()
+        environment.close()
     except Exception:
         pass
 
