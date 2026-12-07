@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
@@ -117,7 +118,7 @@ def targeted_block():
     if not hit.hit or not getattr(hit.entity, "name", "").startswith("chunk-"):
         return None
     point = hit.world_point - hit.world_normal * 0.01
-    return (int(round(point.x)), int(round(point.y)), int(round(point.z))), hit
+    return (int(math.floor(point.x)), int(math.floor(point.y)), int(math.floor(point.z))), hit
 
 
 def input(key):
@@ -202,7 +203,7 @@ def input(key):
             return
         (_x,_y,_z), hit = target
         point = hit.world_point + hit.world_normal * 0.51
-        x,y,z = int(round(point.x)),int(round(point.y)),int(round(point.z))
+        x,y,z = int(math.floor(point.x)),int(math.floor(point.y)),int(math.floor(point.z))
         if abs(x-player.x) <= 1 and abs(z-player.z) <= 1 and abs(y-player.y) <= 2:
             return
         chosen = BLOCKS[selected_index]
