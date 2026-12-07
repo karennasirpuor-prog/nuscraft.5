@@ -44,7 +44,7 @@ class Environment:
         self.water = Entity(
             model="plane",
             position=(center_x,9,center_z),
-            scale=(300,1,300),
+            scale=(300,300,1),
             rotation_x=90,
             color=color.rgba(55,155,190,105),
             transparent=True,
