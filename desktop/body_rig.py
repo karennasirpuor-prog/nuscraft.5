@@ -12,23 +12,18 @@ def gait_swing(phase: float, amplitude: float = 0.55) -> float:
 
 
 class HumanoidRig:
-    """A small articulated voxel-style humanoid built from child entities.
-
-    The invisible root remains the actor's world/collision anchor. All visible
-    limbs are local children, so existing navigation and combat code can keep
-    using the root position and rotation.
-    """
+    """A small articulated humanoid built from child entities on a stable root."""
 
     def __init__(self, root: Entity):
         self.root = root
         self.phase = 0.0
-        self.torso = self._part(root, "cube", (0, 1.05, 0), (0.48, 0.66, 0.28),
+        self.torso = self._part(root, "cube", (0, 1.35, 0), (0.48, 0.66, 0.28),
                                 color.rgb(55, 145, 205))
-        self.head_pivot = Entity(parent=root, position=(0, 1.48, 0))
-        self.head = self._part(self.head_pivot, "sphere", (0, 0.22, 0),
-                               (0.34, 0.38, 0.32), color.rgb(235, 190, 150))
-        self.hair = self._part(self.head_pivot, "cube", (0, 0.39, -0.025),
-                               (0.35, 0.12, 0.34), color.rgb(65, 45, 35))
+        self.head_pivot = Entity(parent=root, position=(0, 1.75, 0))
+        self._part(self.head_pivot, "sphere", (0, 0.22, 0),
+                   (0.34, 0.38, 0.32), color.rgb(235, 190, 150))
+        self._part(self.head_pivot, "cube", (0, 0.39, -0.025),
+                   (0.35, 0.12, 0.34), color.rgb(65, 45, 35))
         self.left_arm = self._make_arm(root, -1)
         self.right_arm = self._make_arm(root, 1)
         self.left_leg = self._make_leg(root, -1)
@@ -40,7 +35,7 @@ class HumanoidRig:
                       scale=scale, color=tint)
 
     def _make_arm(self, root, side):
-        pivot = Entity(parent=root, position=(0.34 * side, 1.32, 0))
+        pivot = Entity(parent=root, position=(0.34 * side, 1.62, 0))
         self._part(pivot, "cube", (0, -0.22, 0), (0.19, 0.48, 0.20),
                    color.rgb(55, 145, 205))
         elbow = Entity(parent=pivot, position=(0, -0.43, 0))
@@ -51,11 +46,11 @@ class HumanoidRig:
         return pivot
 
     def _make_leg(self, root, side):
-        pivot = Entity(parent=root, position=(0.15 * side, 0.76, 0))
+        pivot = Entity(parent=root, position=(0.15 * side, 0.95, 0))
         self._part(pivot, "cube", (0, -0.22, 0), (0.22, 0.48, 0.23),
                    color.rgb(45, 65, 105))
         knee = Entity(parent=pivot, position=(0, -0.43, 0))
-        self._part(knee, "cube", (0, -0.18, 0), (0.20, 0.38, 0.21),
+        self._part(knee, "cube", (0, -0.19, 0), (0.20, 0.38, 0.21),
                    color.rgb(45, 65, 105))
         self._part(knee, "cube", (0, -0.39, 0.07), (0.22, 0.12, 0.34),
                    color.rgb(35, 35, 42))
