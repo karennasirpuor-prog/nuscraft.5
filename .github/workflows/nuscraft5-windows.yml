@@ -9,6 +9,7 @@ on:
     paths:
       - "desktop/**"
       - "requirements.txt"
+      - "run_nuscraft.py"
       - ".github/workflows/nuscraft5-windows.yml"
   workflow_dispatch:
 
@@ -30,7 +31,7 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Check Python syntax
-        run: python -m compileall -q desktop
+        run: python -m compileall -q desktop run_nuscraft.py
 
       - name: Run survival tests
         run: python -m unittest discover -s desktop/tests -v
