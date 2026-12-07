@@ -165,7 +165,7 @@ def input(key):
             companion_y = terrain_height(round(companion_x), round(companion_z))
             companion = AICompanion(
                 Vec3(companion_x, companion_y, companion_z), terrain_height,
-                APP_DIR / "nuscraft7_companion_q.json"
+                APP_DIR / "nuscraft7_companion_q.json", world=world
             )
             notify("همراه هوشمند مستقل وارد جهان شد")
         else:
