@@ -71,7 +71,7 @@ class CreatureSystem:
         for creature in self.creatures:
             creature.update(player,self.height_at,survival)
 
-    def attack_nearby(self, player, survival) -> str:
+    def close(self):\n        for creature in self.creatures:\n            creature.body.disable()\n\n    def attack_nearby(self, player, survival) -> str:
         candidates = [c for c in self.creatures if c.body.enabled and
                       (c.body.position-player.position).length() < 3.2]
         if not candidates:
