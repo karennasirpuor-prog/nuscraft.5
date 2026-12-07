@@ -10,6 +10,7 @@ class SurvivalTests(unittest.TestCase):
     def test_initial_inventory_and_mining_tiers(self):
         game = Survival()
         self.assertEqual(game.inventory["wood"], 4)
+        game.selected = "wooden_pickaxe"
         self.assertTrue(game.can_mine("coal_ore"))
         self.assertFalse(game.can_mine("iron_ore"))
 
