@@ -1,4 +1,4 @@
-"""Independent AI companion for the NusCraft 5 desktop world."""
+"""Independent humanoid AI companion for the NusCraft desktop world."""
 from __future__ import annotations
 
 import math
@@ -6,32 +6,41 @@ from pathlib import Path
 
 from ursina import Entity, Vec3, color, raycast
 from ai_agent import LearningAgent
+from body_rig import HumanoidRig
 from survival import Survival
 
 
 class AICompanion:
-    """A second in-world actor with its own position, survival state and learned policy."""
+    """A second in-world actor with its own body, survival state and learned policy."""
 
     def __init__(self, position, height_at, save_path: Path):
         self.height_at = height_at
         self.body = Entity(
             model="cube", name="nuscraft-ai-companion",
-            position=position, scale=(0.72, 1.65, 0.72),
-            color=color.rgb(75, 190, 235), collider="box",
+            position=position, scale=(1, 1, 1),
+            color=color.rgba(0, 0, 0, 0), collider="box", visible=False,
         )
         self.body.survival_actor = True
+        self.rig = HumanoidRig(self.body)
         self.survival = Survival()
         self.agent = LearningAgent(save_path, epsilon=0.12)
         self.clock = 0.0
         self.last_distance = None
         self.enabled = True
         self.speed = 4.2
+        self.vertical_velocity = 0.0
+        self.on_ground = True
+        self.last_action = "wait"
 
     def update(self, human, creatures, dt: float) -> None:
         if not self.enabled or not self.body.enabled:
             return
+        dt = max(0.0, min(float(dt), 0.1))
         self.clock += dt
         if self.clock < 0.28:
+            self._apply_vertical_motion(dt)
+            self.rig.update(dt, moving=False, action=self.last_action,
+                            vertical_velocity=self.vertical_velocity)
             return
         step = min(self.clock, 0.5)
         self.clock = 0.0
@@ -55,8 +64,9 @@ class AICompanion:
             reward += max(-1.0, min(1.0, self.last_distance-distance)) * 0.1
         self.agent.observe_transition(state, reward)
         action = self.agent.decide(state)
+        self.last_action = action
+        was_moving = False
 
-        # The companion follows the human when no hostile is nearby.
         follow = Vec3(human.x-self.body.x, 0, human.z-self.body.z)
         follow_distance = follow.length()
         if target is None or distance is None or distance > 10:
@@ -67,6 +77,7 @@ class AICompanion:
                                    distance=0.7, ignore=(self.body, human))
                 if not obstacle.hit:
                     self.body.position += direction * self.speed * step
+                    was_moving = True
         elif action in ("turn_left", "turn_right"):
             self.body.rotation_y += -30 if action == "turn_left" else 30
         elif action == "forward":
@@ -75,16 +86,30 @@ class AICompanion:
                                distance=0.7, ignore=(self.body, human))
             if not obstacle.hit:
                 self.body.position += direction * self.speed * step
+                was_moving = True
         elif action == "attack" and distance < 3.2:
             creatures.attack_nearby(self.body, self.survival, hostile_only=True)
-        elif action == "jump":
-            self.body.y += 0.15
+        elif action == "jump" and self.on_ground:
+            self.vertical_velocity = 5.2
+            self.on_ground = False
 
-        self.body.y = self.height_at(round(self.body.x), round(self.body.z)) + 0.85
+        self._apply_vertical_motion(step)
+        self.rig.update(step, moving=was_moving, action=action,
+                        vertical_velocity=self.vertical_velocity)
         self.survival.tick(step)
         self.last_distance = distance
         if self.agent.steps and self.agent.steps % 25 == 0:
             self.agent.save()
+
+    def _apply_vertical_motion(self, dt: float) -> None:
+        ground_y = self.height_at(round(self.body.x), round(self.body.z)) + 0.08
+        if self.body.y > ground_y or self.vertical_velocity > 0:
+            self.vertical_velocity -= 16.0 * dt
+            self.body.y += self.vertical_velocity * dt
+        if self.body.y <= ground_y:
+            self.body.y = ground_y
+            self.vertical_velocity = 0.0
+            self.on_ground = True
 
     def close(self) -> None:
         self.agent.save()
