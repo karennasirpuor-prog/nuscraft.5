@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createCreatures, updateCreatures } from './ai.js';
 
 const root=document.querySelector('#game'),loading=document.querySelector('#loading'),menu=document.querySelector('#menu'),help=document.querySelector('#help'),hud=document.querySelector('#hud');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,24,76);
@@ -22,6 +23,7 @@ const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});for(
 // water basin
 const water=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0x3c9fba,transparent:true,opacity:.66,roughness:.18,metalness:.08}));water.rotation.x=-Math.PI/2;water.position.y=-2.7;scene.add(water);
 const player={pos:new THREE.Vector3(0,5,7),vel:new THREE.Vector3(),yaw:0,pitch:0,onGround:false};try{const p=JSON.parse(localStorage.getItem('nuscraft-player')||'null');if(p){player.pos.set(p.x,p.y,p.z);player.yaw=p.yaw||0;player.pitch=p.pitch||0}}catch{}camera.position.copy(player.pos);
+const creatures=createCreatures(scene,heightAt);
 const keys={};let locked=false,selected=0;const types=['grass','dirt','stone','wood','leaves','brick'],icons=['🟩','🟫','🪨','🪵','🌿','🧱'];const bar=document.querySelector('#hotbar');
 types.forEach((t,i)=>{const s=document.createElement('div');s.className='slot'+(i===0?' active':'');s.innerHTML='<small>'+(i+1)+'</small>'+icons[i];s.onclick=()=>select(i);bar.appendChild(s)});
 function select(i){selected=i;[...bar.children].forEach((e,n)=>e.classList.toggle('active',n===i))}
@@ -43,7 +45,7 @@ function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Mat
 player.vel.y-=22*dt;player.pos.y+=player.vel.y*dt;player.onGround=false;
 const feet=player.pos.y-1.65;for(let x=Math.floor(player.pos.x-.28);x<=Math.floor(player.pos.x+.28);x++)for(let z=Math.floor(player.pos.z-.28);z<=Math.floor(player.pos.z+.28);z++){const y=Math.floor(feet-.02);if(solidAt(x,y,z)&&player.vel.y<=0){player.pos.y=y+2.66;player.vel.y=0;player.onGround=true}}
 if(player.pos.y< -12){player.pos.set(0,8,7);player.vel.set(0,0,0);notify('دوباره به خشکی برگشتی!')}
-camera.position.copy(player.pos);saveTick+=dt;if(saveTick>=3){saveTick=0;try{localStorage.setItem('nuscraft-edits',JSON.stringify(edits));localStorage.setItem('nuscraft-player',JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}))}catch{notify('فضای ذخیره‌سازی پر شده است')}}document.querySelector('#coords').textContent=Math.round(player.pos.x)+', '+Math.round(player.pos.z);aim()}
+camera.position.copy(player.pos);updateCreatures(creatures,player.pos,dt);saveTick+=dt;if(saveTick>=3){saveTick=0;try{localStorage.setItem('nuscraft-edits',JSON.stringify(edits));localStorage.setItem('nuscraft-player',JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}))}catch{notify('فضای ذخیره‌سازی پر شده است')}}document.querySelector('#coords').textContent=Math.round(player.pos.x)+', '+Math.round(player.pos.z);aim()}
 let prev=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev)/1000,.04);prev=now;update(dt);renderer.render(scene,camera)}requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setTimeout(()=>{loading.style.opacity='0';setTimeout(()=>loading.remove(),550)},900);
