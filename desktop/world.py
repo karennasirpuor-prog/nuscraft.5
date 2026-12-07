@@ -156,7 +156,10 @@ class VoxelWorld:
         x0, z0 = cx*CHUNK_SIZE, cz*CHUNK_SIZE
         for x in range(x0, x0+CHUNK_SIZE):
             for z in range(z0, z0+CHUNK_SIZE):
-                for y in range(WORLD_HEIGHT):
+                # Nothing can exist above the surface except a short tree canopy.
+                # Skip the empty upper atmosphere instead of querying all 64 cells.
+                top = terrain_height(x, z)
+                for y in range(min(WORLD_HEIGHT, top + 7)):
                     block = self.block_at(x,y,z)
                     if block:
                         blocks[(x,y,z)] = block
