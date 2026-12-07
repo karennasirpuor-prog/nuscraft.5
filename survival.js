@@ -27,14 +27,14 @@ const DB='nuscraft-worlds-v1';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('worlds');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 export async function saveWorld(slot,data){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('worlds','readwrite');tx.objectStore('worlds').put(data,slot);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error)})}
 export async function loadWorld(slot){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction('worlds').objectStore('worlds').get(slot);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
-export function createSurvival({getTarget,breakBlock,placeBlock,save,load,keys}){
+export function createSurvival({getTarget,breakBlock,placeBlock,save,load,keys,attack}){
  const inv=Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));Object.assign(inv,{grass:12,dirt:8,wood:4});
  const state={inv,selected:'grass',health:20,hunger:20,armor:0,level:0,xp:0,tool:null,equipped:{}};
  const root=document.createElement('section');root.id='survival-ui';root.innerHTML=`
  <div class="survival-stats"><span id="health">❤️ 20/20</span><span id="hunger">🍗 20/20</span><span id="level">⭐ سطح ۰</span><button id="inv-toggle">Inventory / E</button></div>
  <div id="inventory-panel" class="survival-panel hidden"><h3>کوله‌پشتی و ساخت‌وساز</h3><div id="inventory-grid"></div><h4>دستور ساخت</h4><div id="recipes"></div><h4>تجهیزات و غذا</h4><div id="equipment"><button id="equip-item">پوشیدن زره انتخاب‌شده</button><button id="eat-item">خوردن غذای انتخاب‌شده</button><span id="armor-status">🛡️ زره: ۰</span></div><button id="close-inv">بستن</button></div>
  <div class="world-panel"><button id="save-world">ذخیره دنیا</button><button id="load-world">بارگذاری دنیا</button><select id="world-slot"><option value="world-1">جهان ۱</option><option value="world-2">جهان ۲</option><option value="world-3">جهان ۳</option></select></div>
- <div id="touch-controls"><div class="touch-pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><button id="touch-jump">پرش</button><button id="touch-break">کندن</button><button id="touch-place">گذاشتن</button></div>`;
+ <div id="touch-controls"><div class="touch-pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><button id="touch-jump">پرش</button><button id="touch-break">کندن</button><button id="touch-place">گذاشتن</button><button id="touch-attack">حمله</button></div>`;
  document.body.append(root);
  const $=s=>root.querySelector(s);
  const panel=$('#inventory-panel');
@@ -53,7 +53,7 @@ export function createSurvival({getTarget,breakBlock,placeBlock,save,load,keys})
  root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-key]');if(b){e.preventDefault();keys[b.dataset.key]=true;b.setPointerCapture?.(e.pointerId)}});root.addEventListener('pointerup',e=>{const b=e.target.closest('[data-key]');if(b)keys[b.dataset.key]=false});root.addEventListener('pointercancel',e=>{const b=e.target.closest('[data-key]');if(b)keys[b.dataset.key]=false});
  $('#touch-jump').onclick=()=>{keys.Space=true;setTimeout(()=>keys.Space=false,120)};
  $('#touch-break').onclick=()=>{const t=getTarget();if(t)breakBlock(t)};
- $('#touch-place').onclick=()=>{const t=getTarget();if(t)placeBlock(t,state.selected)};
+ $('#touch-place').onclick=()=>{const t=getTarget();if(t)placeBlock(t,state.selected)};$('#touch-attack').onclick=()=>attack?.();
  document.addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)panel.classList.toggle('hidden')});
  if(matchMedia('(pointer:coarse)').matches)$('#touch-controls').classList.add('visible');
  render();
