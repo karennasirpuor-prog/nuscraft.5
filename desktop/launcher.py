@@ -11,12 +11,12 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QVBoxLayout, QWidget
 )
 
-APP_NAME = "NusCraft 5"
+APP_NAME = "NusCraft 7"
 
 
 def data_dir() -> Path:
     base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-    folder = base / "NusCraft5"
+    folder = base / "NusCraft7"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -43,7 +43,7 @@ class Launcher(QMainWindow):
         self.setMinimumSize(560, 470)
         self.config = read_config()
 
-        title = QLabel("NUSCRAFT 5")
+        title = QLabel("NUSCRAFT 7")
         title.setObjectName("title")
         subtitle = QLabel("نسخه دسکتاپ آفلاین برای Windows 10 و 11")
         subtitle.setObjectName("subtitle")
@@ -125,7 +125,7 @@ class Launcher(QMainWindow):
     def start_game(self):
         try:
             if getattr(sys, "frozen", False):
-                packaged_game = Path(sys.executable).parent / "game" / "NusCraft5Game.exe"
+                packaged_game = Path(sys.executable).parent / "game" / "NusCraft7Game.exe"
                 if not packaged_game.is_file():
                     raise FileNotFoundError(f"فایل بازی پیدا نشد: {packaged_game}")
                 subprocess.Popen([str(packaged_game)], cwd=str(packaged_game.parent), env=os.environ.copy())

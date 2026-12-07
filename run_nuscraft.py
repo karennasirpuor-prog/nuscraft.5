@@ -22,7 +22,7 @@ def pause() -> None:
 
 
 def fail(message: str, code: int = 1) -> int:
-    print("\nNusCraft 5 - startup error")
+    print("\nNusCraft 7 - startup error")
     print(message)
     pause()
     return code
@@ -32,7 +32,7 @@ def relaunch_with_python_311() -> int:
     py_launcher = shutil.which("py")
     if not py_launcher:
         return fail(
-            "NusCraft 5 desktop requires Python 3.11 or newer.\n"
+            "NusCraft 7 desktop requires Python 3.11 or newer.\n"
             "Python 3.7.2 is too old. Install Python 3.11 (64-bit), "
             "then run this file again.\n"
             "You can also start it with: py -3.11 run_nuscraft.py"
@@ -45,17 +45,17 @@ def relaunch_with_python_311() -> int:
 
 def ensure_runtime_packages() -> bool:
     missing = []
-    for module in ("ursina", "PySide6"):
+    for module in ("ursina", "PySide6", "numpy"):
         if importlib.util.find_spec(module) is None:
             missing.append(module)
 
     if not missing:
         return True
 
-    print("Installing missing NusCraft 5 runtime packages:", ", ".join(missing))
+    print("Installing missing NusCraft 7 runtime packages:", ", ".join(missing))
     command = [
         sys.executable, "-m", "pip", "install",
-        "ursina>=7.0.0", "PySide6>=6.7.0"
+        "ursina>=7.0.0", "PySide6>=6.7.0", "numpy>=1.26.4,<3"
     ]
     result = subprocess.run(command, cwd=str(ROOT))
     return result.returncode == 0
@@ -66,7 +66,7 @@ def main() -> int:
         return relaunch_with_python_311()
 
     if not LAUNCHER.is_file():
-        return fail("desktop/launcher.py was not found. Extract the complete NusCraft 5 folder first.")
+        return fail("desktop/launcher.py was not found. Extract the complete NusCraft 7 folder first.")
 
     if not ensure_runtime_packages():
         return fail(
@@ -74,7 +74,7 @@ def main() -> int:
             "then run: py -3.11 -m pip install ursina PySide6"
         )
 
-    print("Starting NusCraft 5 desktop launcher...")
+    print("Starting NusCraft 7 desktop launcher...")
     return subprocess.run(
         [sys.executable, str(LAUNCHER)],
         cwd=str(DESKTOP)

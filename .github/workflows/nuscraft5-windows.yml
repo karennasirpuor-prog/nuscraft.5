@@ -1,7 +1,7 @@
-name: NusCraft 5 Windows desktop build
+name: NusCraft 7 Windows desktop build
 
 concurrency:
-  group: nuscraft5-windows-${{ github.ref }}
+  group: nuscraft7-windows-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -38,18 +38,18 @@ jobs:
 
       - name: Package game engine
         run: |
-          pyinstaller --noconfirm --clean --windowed --onedir --paths desktop --collect-all ursina --collect-all panda3d --collect-all numpy --name NusCraft5Game --distpath dist/game --workpath build/game desktop/game.py
+          pyinstaller --noconfirm --clean --windowed --onedir --paths desktop --collect-all ursina --collect-all panda3d --collect-all numpy --name NusCraft7Game --distpath dist/game --workpath build/game desktop/game.py
 
       - name: Package launcher
         run: |
-          pyinstaller --noconfirm --clean --windowed --onedir --name NusCraft5 --distpath dist/launcher --workpath build/launcher desktop/launcher.py
+          pyinstaller --noconfirm --clean --windowed --onedir --name NusCraft7 --distpath dist/launcher --workpath build/launcher desktop/launcher.py
 
       - name: Assemble offline application folder
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist/NusCraft5/game | Out-Null
-          Copy-Item dist/launcher/NusCraft5/* dist/NusCraft5/ -Recurse -Force
-          Copy-Item dist/game/NusCraft5Game/* dist/NusCraft5/game/ -Recurse -Force
+          New-Item -ItemType Directory -Force dist/NusCraft7/game | Out-Null
+          Copy-Item dist/launcher/NusCraft7/* dist/NusCraft7/ -Recurse -Force
+          Copy-Item dist/game/NusCraft7Game/* dist/NusCraft7/game/ -Recurse -Force
 
       - name: Build Windows installer
         shell: pwsh
@@ -63,9 +63,9 @@ jobs:
       - name: Upload Windows build and installer
         uses: actions/upload-artifact@v4
         with:
-          name: NusCraft5-Windows-x64
+          name: NusCraft7-Windows-x64
           path: |
-            dist/NusCraft5/**
-            dist/installer/NusCraft5-Setup.exe
+            dist/NusCraft7/**
+            dist/installer/NusCraft7-Setup.exe
           if-no-files-found: error
           retention-days: 14

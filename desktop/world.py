@@ -1,4 +1,4 @@
-"""Procedural, streamed voxel terrain for the NusCraft 5 Python desktop build.
+"""Procedural, streamed voxel terrain for the NusCraft 7 Python desktop build.
 
 World coordinates preserve the legacy project's nominal million-block bounds.
 Only nearby 16x16 chunks are generated and kept in memory.
@@ -211,6 +211,26 @@ class VoxelWorld:
         for key in wanted:
             if key not in self.chunks:
                 self.rebuild_chunk(*key)
+
+    def recover_player_if_embedded(self, player) -> bool:
+        """Last-resort anti-clip guard; normal mesh collision remains primary."""
+        px, pz = math.floor(player.x), math.floor(player.z)
+        start_y = min(WORLD_HEIGHT - 1, math.floor(player.y + 0.1))
+        for y in range(start_y, -1, -1):
+            if self.block_at(px, y, pz) is not None:
+                block_top = y + 1.0
+                if player.y < block_top - 0.02:
+                    player.y = block_top + 0.06
+                    if hasattr(player, "velocity"):
+                        player.velocity.y = 0
+                    return True
+                return False
+        if player.y < -2:
+            player.y = terrain_height(px, pz) + 2.0
+            if hasattr(player, "velocity"):
+                player.velocity.y = 0
+            return True
+        return False
 
     def close(self) -> None:
         for entity in self.chunks.values():

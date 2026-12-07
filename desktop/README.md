@@ -1,4 +1,4 @@
-# NusCraft 5 — Windows desktop edition
+# NusCraft 7 — Windows desktop edition
 
 This repository now contains the beginning of a native Python desktop edition alongside the original browser implementation. The browser files are retained as the compatibility reference; they have not been deleted.
 
@@ -20,7 +20,7 @@ py -m pip install -r requirements.txt
 py desktop/launcher.py
 ```
 
-The first launch creates local settings and save files under the current Windows user's AppData\Roaming\NusCraft5 folder.
+The first launch creates local settings and save files under the current Windows user's AppData\Roaming\NusCraft7 folder.
 
 ## Controls
 
@@ -44,7 +44,7 @@ The first launch creates local settings and save files under the current Windows
 
 ## In-game learning agent
 
-Press **B** to spawn an independent companion beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** again to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft5\\nuscraft5_companion_q.json`. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
+An independent learning companion now spawns automatically beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft7\\nuscraft7_companion_q.json`. The companion learns using its own saved Q-learning table; it is not the separate Persian NUS language model. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
 
 ## Local AI folder
 
