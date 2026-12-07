@@ -63,6 +63,7 @@ class AICompanion:
         else:
             relative = 0.0
 
+        follow_distance = math.hypot(human.x-self.body.x, human.z-self.body.z)
         state = self.agent.make_state(distance, relative,
                                       self.survival.health, self.survival.hunger)
         reward = 0.01
@@ -117,6 +118,8 @@ class AICompanion:
             self.body.position += direction * self.speed * 1.45 * step
             was_moving = True
             action = 'run'
+        elif self.current_skill in ('grab','build') and self.world is not None:
+            action = self._perform_hand_task()
         elif self.current_skill == 'jump' and self.on_ground:
             self.vertical_velocity = 5.2
             self.on_ground = False
@@ -128,6 +131,33 @@ class AICompanion:
         self.last_distance = distance
         if self.agent.steps and self.agent.steps % 25 == 0:
             self.agent.save()
+
+    def _perform_hand_task(self) -> str:
+        """Use articulated hand poses while harvesting or placing one adjacent voxel."""
+        fx = round(self.body.x + self.body.forward.x)
+        fz = round(self.body.z + self.body.forward.z)
+        ground = self.height_at(fx, fz)
+        if self.current_skill == 'grab':
+            for y in (ground, ground - 1):
+                block = self.world.block_at(fx, y, fz)
+                if block and block != 'bedrock':
+                    self.world.set_block(fx, y, fz, None)
+                    self.survival.give(block, 1)
+                    self.rig.set_fingers('right', 1.0)
+                    self.task_message = 'picked:' + block
+                    return 'grab'
+            return 'idle'
+        inventory = self.survival.inventory
+        block = next((name for name in ('dirt','stone','wood','brick','grass')
+                      if inventory.get(name, 0) > 0), None)
+        place_y = ground + 1
+        if block and self.world.block_at(fx, place_y, fz) is None:
+            self.world.set_block(fx, place_y, fz, block)
+            self.survival.give(block, -1)
+            self.rig.set_fingers('right', 0.0)
+            self.task_message = 'placed:' + block
+            return 'build'
+        return 'idle'
 
     def _apply_vertical_motion(self, dt: float) -> None:
         ground_y = self.height_at(round(self.body.x), round(self.body.z))
