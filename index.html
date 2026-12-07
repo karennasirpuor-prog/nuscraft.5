@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101923"><title>NusCraft — دنیای بلوکی تو</title>
+<meta name="theme-color" content="#101923"><meta name="description" content="NusCraft یک بازی ماجراجویی و ساخت‌وساز سه‌بعدی بلوکی است."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NusCraft"><title>NusCraft — دنیای بلوکی تو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 </head>
@@ -11,10 +11,10 @@
 <div id="loading"><div class="loader-logo">N<span>US</span>CRAFT</div><div class="loading-track"><i></i></div><p>در حال ساخت دنیای تو...</p></div>
 <div id="menu" class="screen">
  <div class="menu-card"><div class="brand">NUS<span>CRAFT</span></div><div class="tagline">یک جهان تازه. بی‌نهایت ماجراجویی.</div>
- <button id="play" class="primary">▶ شروع بازی</button><button id="how">راهنمای بازی</button>
+ <button id="play" class="primary">▶ شروع بازی</button><button id="how">راهنمای بازی</button><button id="install" class="hidden">⬇ نصب بازی روی دستگاه</button>
  <div class="menu-foot">نسخه آزمایشی ۰.۱ · ساخته‌شده با عشق</div></div>
 </div>
-<div id="help" class="screen hidden"><div class="menu-card help-card"><h2>راهنمای بازی</h2><p><kbd>W A S D</kbd> حرکت · <kbd>Space</kbd> پرش</p><p>ماوس: نگاه کردن · کلیک چپ: شکستن بلوک</p><p>کلیک راست: گذاشتن بلوک · اعداد ۱ تا ۶: انتخاب بلوک</p><p><kbd>Esc</kbd> توقف بازی</p><button id="back">بازگشت</button></div></div>
+<div id="help" class="screen hidden"><div class="menu-card help-card"><h2>راهنمای بازی</h2><p><kbd>W A S D</kbd> حرکت · <kbd>Space</kbd> پرش</p><p>ماوس: نگاه کردن · کلیک چپ: شکستن بلوک</p><p>کلیک راست: گذاشتن بلوک · اعداد ۱ تا ۶: انتخاب بلوک</p><p><kbd>Esc</kbd> توقف بازی · <kbd>C</kbd> ذخیره دنیا</p><p>بازی پس از بارگذاری اولیه بدون اینترنت هم اجرا می‌شود.</p><button id="back">بازگشت</button></div></div>
 <div id="hud" class="hidden"><div class="top-left"><div class="pill">☀ <span id="clock">روز</span></div><div class="pill">🌿 <span id="coords">0, 0</span></div></div><div id="crosshair">＋</div><div id="hint">WASD حرکت · کلیک برای بازی</div><div id="hotbar"></div><div id="toast"></div></div>
-<script type="module" src="./game.js"></script>
+<script type="module" src="./game.js"></script><script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=document.querySelector("#install");b.classList.remove("hidden");b.onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.classList.add("hidden")}});</script>
 </body></html>
