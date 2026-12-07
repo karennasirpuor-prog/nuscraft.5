@@ -192,5 +192,9 @@ class VoxelWorld:
                 self.rebuild_chunk(*key)
 
     def close(self) -> None:
+        for entity in self.chunks.values():
+            entity.disable()
+        self.chunks.clear()
+        self.solid.clear()
         self.db.commit()
         self.db.close()
