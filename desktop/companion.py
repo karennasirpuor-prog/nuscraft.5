@@ -76,7 +76,7 @@ class AICompanion:
             if not obstacle.hit:
                 self.body.position += direction * self.speed * step
         elif action == "attack" and distance < 3.2:
-            creatures.attack_nearby(self.body, self.survival)
+            creatures.attack_nearby(self.body, self.survival, hostile_only=True)
         elif action == "jump":
             self.body.y += 0.15
 
