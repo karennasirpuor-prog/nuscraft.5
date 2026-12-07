@@ -36,9 +36,14 @@ The first launch creates local settings and save files under the current Windows
 - G: equip selected armor while inventory is open
 - M: mute/unmute generated music and sound effects
 - V: attack a nearby creature
+- B: turn the in-game learning agent on/off (it learns a basic approach/attack policy against hostile creatures)
 - F2/F3/F4: switch between three local world slots
 - F9: host a direct LAN session on TCP port 47825
 - F10: connect to the LAN IP saved in the launcher
+
+## In-game learning agent
+
+Press **B** during play to let the starter learning agent control movement and attacks; press **B** again to return control. It uses a small tabular Q-learning policy, observes nearby hostile creatures and survival stats, and saves its own experience table to `%APPDATA%\\NusCraft5\\nuscraft5_agent_q.json`. This is a first playable learning prototype, not a trained general-purpose player and not the separate Persian NUS language model.
 
 ## Local AI folder
 
