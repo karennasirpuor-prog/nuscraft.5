@@ -8,7 +8,7 @@ from pathlib import Path
 from ursina import Ursina, Entity, Sky, color, Vec3, camera, window, application, Text, raycast, time
 from ursina.prefabs.first_person_controller import FirstPersonController
 from world import VoxelWorld, terrain_height, CHUNK_SIZE
-from survival import Survival, ITEMS\nfrom creatures import CreatureSystem\nfrom audio import GameAudio
+from survival import Survival, ITEMS\nfrom creatures import CreatureSystem\nfrom audio import GameAudio\nfrom network import LanSession
 
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -36,12 +36,12 @@ spawn_x, spawn_z = float(saved.get("x", 0)), float(saved.get("z", 0))
 spawn_y = float(saved.get("y", terrain_height(int(spawn_x), int(spawn_z)) + 3))
 player = FirstPersonController(position=Vec3(spawn_x, spawn_y, spawn_z), speed=5)
 player.cursor.visible = False
-player.gravity = 0.8\ncreatures = CreatureSystem(terrain_height)\ngame_audio = GameAudio()
+player.gravity = 0.8\ncreatures = CreatureSystem(terrain_height)\ngame_audio = GameAudio()\nnetwork = LanSession()\nremote_player = None\nnetwork_clock = 0.0\nsettings = read_json(APP_DIR / "settings.json")
 
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
 Text("NUSCRAFT 5", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
-Text("WASD حرکت | Space پرش | کلیک چپ کندن | کلیک راست گذاشتن | V حمله | 1-6 انتخاب | E کوله‌پشتی",
+Text("WASD حرکت | Space پرش | کلیک چپ کندن | کلیک راست گذاشتن | V حمله | F9 میزبانی LAN | F10 اتصال LAN | E کوله‌پشتی",
      position=(-0.86,-0.46), scale=0.68, color=color.white)
 stats_text = Text("", position=(0.52,0.46), scale=0.8, color=color.white)
 inventory_text = Text("", position=(-0.55,0.30), scale=0.72, color=color.white, background=True)
@@ -68,7 +68,7 @@ def targeted_block():
 
 def input(key):
     global selected_index, inventory_open
-    if key == "v":\n        game_audio.play("hit")\n        notify(creatures.attack_nearby(player,survival))\n        return\n    if key == "e":
+    if key == "f9":\n        try:\n            notify(network.host())\n        except OSError as exc:\n            notify("شروع LAN ناموفق بود: " + str(exc))\n        return\n    if key == "f10":\n        address = settings.get("lan_ip", "").strip()\n        if not address:\n            notify("ابتدا IP هم‌بازی را در تنظیمات راه‌انداز وارد کن")\n        else:\n            try:\n                notify(network.join(address))\n            except OSError as exc:\n                notify("اتصال LAN ناموفق بود: " + str(exc))\n        return\n    if key == "v":\n        game_audio.play("hit")\n        notify(creatures.attack_nearby(player,survival))\n        return\n    if key == "e":
         inventory_open = not inventory_open
         inventory_text.enabled = inventory_open
         notify("کوله‌پشتی باز شد" if inventory_open else "کوله‌پشتی بسته شد")
@@ -123,12 +123,12 @@ def input(key):
 
 
 def update():
-    global last_chunk, save_clock, status_clock
+    global last_chunk, save_clock, status_clock, network_clock, remote_player
     chunk = (int(player.x // CHUNK_SIZE), int(player.z // CHUNK_SIZE))
     if chunk != last_chunk:
         world.update_around(player.x, player.z)
         last_chunk = chunk
-    survival.tick(time.dt)\n    creatures.update(player,survival)
+    survival.tick(time.dt)\n    creatures.update(player,survival)\n    for packet in network.poll():\n        if packet.get("type") == "player":\n            if remote_player is None:\n                remote_player = Entity(model="cube", color=color.azure, scale=(0.7,1.8,0.7), collider=None)\n            remote_player.position = Vec3(float(packet.get("x",0)),float(packet.get("y",0)),float(packet.get("z",0)))\n    network_clock += time.dt\n    if network_clock >= 0.08:\n        network_clock = 0\n        network.send({"type":"player","x":player.x,"y":player.y,"z":player.z})
     status_clock += time.dt
     if status_clock >= 1:
         status_clock = 0
@@ -147,7 +147,7 @@ def on_exit():
     try:
         PLAYER_FILE.write_text(json.dumps({"x":player.x,"y":player.y,"z":player.z}, indent=2), encoding="utf-8")
         SURVIVAL_FILE.write_text(json.dumps(survival.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
-        world.close()\n        game_audio.close()
+        world.close()\n        game_audio.close()\n        network.close()
     except Exception:
         pass
 
