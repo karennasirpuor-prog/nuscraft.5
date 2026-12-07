@@ -34,9 +34,20 @@ export class VoxelWorld{
  generate(cx,cz){
   const ck=this.chunkKey(cx,cz);if(this.chunks.has(ck))return;
   const buckets=new Map(),blocks=[];
-  for(let x=cx*WORLD.chunk;x<(cx+1)*WORLD.chunk;x++)for(let z=cz*WORLD.chunk;z<(cz+1)*WORLD.chunk;z++)for(let y=0;y<WORLD.height;y++){
-   const k=key(x,y,z),type=Object.prototype.hasOwnProperty.call(this.edits,k)?this.edits[k]:terrainBlock(x,y,z);
-   if(!type)continue;this.solid.set(k,type);if(!buckets.has(type))buckets.set(type,[]);buckets.get(type).push({x,y,z,type});blocks.push(k);
+  for(let x=cx*WORLD.chunk;x<(cx+1)*WORLD.chunk;x++)for(let z=cz*WORLD.chunk;z<(cz+1)*WORLD.chunk;z++){
+   const treeColumn=new Map();
+   for(let bx=x-2;bx<=x+2;bx++)for(let bz=z-2;bz<=z+2;bz++){
+    if(hash(bx,777,bz)<.994)continue;
+    const base=terrainHeight(bx,bz),dx=x-bx,dz=z-bz;
+    if(x===bx&&z===bz)for(let dy=1;dy<=4;dy++)treeColumn.set(base+dy,'wood');
+    for(let dy=3;dy<=6;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===6?1:0)<5&&!treeColumn.has(base+dy))treeColumn.set(base+dy,'leaves');
+   }
+   for(let y=0;y<WORLD.height;y++){
+    const k=key(x,y,z),edited=Object.prototype.hasOwnProperty.call(this.edits,k);
+    let type=edited?this.edits[k]:terrainBlock(x,y,z);
+    if(!edited&&!type)type=treeColumn.get(y)||null;
+    if(!type)continue;this.solid.set(k,type);if(!buckets.has(type))buckets.set(type,[]);buckets.get(type).push({x,y,z,type});blocks.push(k);
+   }
   }
   const meshes=[];
   for(const [type,list] of buckets){const mesh=new THREE.InstancedMesh(GEO,MAT[type]||MAT.stone,list.length);mesh.userData.blocks=list;mesh.userData.chunk=ck;mesh.castShadow=true;mesh.receiveShadow=true;
