@@ -15,7 +15,8 @@ function heightAt(x,z){return Math.floor(1.2*Math.sin(x*.19)*Math.cos(z*.16)+.8*
 for(let x=-19;x<=19;x++)for(let z=-19;z<=19;z++){const h=heightAt(x,z);for(let y=-3;y<=h;y++)addBlock(x,y,z,y===h?'grass':y>h-3?'dirt':'stone');if(h<=0&&((x*13+z*7)%17===0))addBlock(x,h+1,z,'sand')}
 function tree(x,z){const h=heightAt(x,z);for(let y=1;y<=4;y++)addBlock(x,h+y,z,'wood');for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=5;dy++){if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<5&&Math.random()>.08)addBlock(x+dx,h+dy,z+dz,'leaves')}}
 for(let i=0;i<34;i++){const x=Math.floor(Math.random()*35-17),z=Math.floor(Math.random()*35-17);if(Math.hypot(x,z)>6)tree(x,z)}
-for(const [k,t] of Object.entries(edits)){const [x,y,z]=k.split(',').map(Number);const old=world.get(k);if(old)removeBlock(old);if(t)addBlock(x,y,z,t,false)}gameReady=true;\n// distant mountain silhouettes
+for(const [k,t] of Object.entries(edits)){const [x,y,z]=k.split(',').map(Number);const old=world.get(k);if(old)removeBlock(old);if(t)addBlock(x,y,z,t,false)}gameReady=true;
+// distant mountain silhouettes
 const mountainMat=new THREE.MeshStandardMaterial({color:0x718c91,roughness:1});
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=37+Math.random()*7,h=8+Math.random()*10;const m=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*3,h,5),mountainMat);m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);m.receiveShadow=true;scene.add(m)}
 // clouds
