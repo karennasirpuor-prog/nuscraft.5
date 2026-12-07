@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ursina import (
     Ursina, Entity, Sky, color, Vec3, camera, window, application,
-    Text, raycast, mouse, time
+    Text, raycast, time
 )
 from ursina.prefabs.first_person_controller import FirstPersonController
 from world import VoxelWorld, terrain_height, CHUNK_SIZE
@@ -59,7 +59,7 @@ def notify(message: str) -> None:
 
 def targeted_block():
     hit = raycast(camera.world_position, camera.forward, distance=6,
-                  ignore=(player,), traverse_target=None)
+                  ignore=(player,))
     if not hit.hit or not getattr(hit.entity, "name", "").startswith("chunk-"):
         return None
     point = hit.world_point - hit.world_normal * 0.01
