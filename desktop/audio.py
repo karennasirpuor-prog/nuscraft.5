@@ -4,12 +4,12 @@ from __future__ import annotations
 import math
 import struct
 import wave
-from pathlib import Path
+from pathlib import Path\nimport os
 
 from ursina import Audio
 
 RATE = 22050
-CACHE = Path(__file__).resolve().parent.parent / "runtime_audio"
+CACHE = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5" / "audio"
 CACHE.mkdir(parents=True, exist_ok=True)
 
 
