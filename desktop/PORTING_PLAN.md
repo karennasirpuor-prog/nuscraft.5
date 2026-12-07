@@ -7,7 +7,7 @@ The original browser implementation remains in the repository as the feature ref
 - [x] Nominal 1,000,000 x 1,000,000 coordinate range and 64-block world height
 - [x] Streamed 16x16 chunks around the player; distant chunks unload
 - [x] Bedrock, procedural terrain, caves, coal/iron/gold/diamond ore generation
-- [x] Procedural trees, block edits, SQLite persistence
+- [x] Procedural trees, distant mountain silhouettes, moving clouds, water visuals, block edits and SQLite persistence
 - [x] Three local world slots with separate player and survival saves
 - [x] First-person keyboard/mouse movement and block placement/mining
 - [x] Survival health, hunger, armor, inventory, food and equipment rules
