@@ -60,6 +60,21 @@ def terrain_height(x: int, z: int) -> int:
     return max(8, min(48, int(20 + _noise(x, z, 180)*17 + _noise(x, z, 47)*7)))
 
 
+def _tree_block(x: int, y: int, z: int) -> str | None:
+    for bx in range(x-2,x+3):
+        for bz in range(z-2,z+3):
+            if _hash(bx,777,bz) < .994:
+                continue
+            base = terrain_height(bx,bz)
+            dx,dz = abs(x-bx),abs(z-bz)
+            if x == bx and z == bz and base < y <= base+4:
+                return "wood"
+            for dy in range(3,7):
+                if y == base+dy and dx+dz+(1 if dy == 6 else 0) < 5:
+                    return "leaves"
+    return None
+
+
 def terrain_block(x: int, y: int, z: int) -> str | None:
     if abs(x) >= WORLD_HALF or abs(z) >= WORLD_HALF or y < 0 or y >= WORLD_HEIGHT:
         return None
@@ -107,7 +122,7 @@ class VoxelWorld:
         key = (x,y,z)
         if key in self.edits:
             return self.edits[key]
-        return terrain_block(x,y,z)
+        block = terrain_block(x,y,z)\n        return block if block else _tree_block(x,y,z)
 
     def set_block(self, x: int, y: int, z: int, block: str | None) -> None:
         if y <= 0 or y >= WORLD_HEIGHT or abs(x) >= WORLD_HALF or abs(z) >= WORLD_HALF:
