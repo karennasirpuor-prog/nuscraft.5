@@ -85,6 +85,15 @@ Launcher دسکتاپ امکان انتخاب پوشه AI را دارد، اما
 
 ## Implemented starter agent (2026-12)
 
-The Python/Ursina runtime now includes `desktop/ai_agent.py`, a small tabular Q-learning controller. Press **B** to toggle it. It observes nearest hostile-creature distance/direction plus health and hunger; its bounded action set is forward, turn left/right, attack, jump, and wait. Rewards include distance progress, health changes, obstacle penalties, and successful hits. Its Q table is saved separately at `%APPDATA%/NusCraft5/nuscraft5_agent_q.json`.
+The Python/Ursina runtime now includes `desktop/ai_agent.py`, a small tabular Q-learning controller. Press **N** to toggle this legacy player-control mode. Press **B** to spawn/pause the independent companion described below. It observes nearest hostile-creature distance/direction plus health and hunger; its bounded action set is forward, turn left/right, attack, jump, and wait. Rewards include distance progress, health changes, obstacle penalties, and successful hits. Its Q table is saved separately at `%APPDATA%/NusCraft5/nuscraft5_agent_q.json`.
 
 This is an initial in-game learning prototype, not a completed autonomous survival/building agent and not a loader for the existing Persian NUS model. The selected AI folder in the launcher remains a path-only setting. The existing NUS model, training scripts, and checkpoints are not imported, copied, or modified. Unit tests cover the action whitelist, Q updates, persistence, and observation discretization.
+
+
+## Independent companion prototype
+
+`desktop/companion.py` adds a second Ursina actor, separate from the human-controlled player. Press **B** to spawn it next to the human player; press **B** again to pause/resume it. It has its own world position/body, a separate `Survival` instance, and a separate Q-table at `%APPDATA%/NusCraft5/nuscraft5_companion_q.json`. It follows the human when no hostile is close and uses its bounded learning policy to approach/attack nearby hostile creatures. This first companion milestone does not yet autonomously mine, place blocks, craft, or manage hostile aggro. The old player-takeover experiment remains on **N**.
+
+## Startup and chunk-generation optimization
+
+Chunk meshing now skips empty sky cells above the terrain/tree canopy instead of querying the full 64-block column, and block lookup only scans nearby tree origins in the narrow canopy band. This reduces redundant procedural terrain/tree queries during initial chunk creation and chunk rebuilds. No numeric speedup is claimed until measured on target Windows hardware. The existing world format and SQLite edits are unchanged.
