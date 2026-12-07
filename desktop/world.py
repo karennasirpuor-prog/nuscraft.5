@@ -216,7 +216,17 @@ class VoxelWorld:
         """Last-resort anti-clip guard; normal mesh collision remains primary."""
         px, pz = math.floor(player.x), math.floor(player.z)
         start_y = min(WORLD_HEIGHT - 1, math.floor(player.y + 0.1))
-        for y in range(start_y, -1, -1):
+        # If the player's feet have entered a solid column, climb to the top
+        # of its contiguous blocks instead of leaving the player underground.
+        if self.block_at(px, start_y, pz) is not None:
+            top_y = start_y
+            while top_y + 1 < WORLD_HEIGHT and self.block_at(px, top_y + 1, pz) is not None:
+                top_y += 1
+            player.y = top_y + 1.06
+            if hasattr(player, "velocity"):
+                player.velocity.y = 0
+            return True
+        for y in range(start_y - 1, -1, -1):
             if self.block_at(px, y, pz) is not None:
                 block_top = y + 1.0
                 if player.y < block_top - 0.02:
