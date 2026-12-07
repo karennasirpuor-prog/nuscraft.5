@@ -45,9 +45,9 @@ The launcher can register a complete local AI folder. At this stage it stores th
 
 ## Current implementation status
 
-The desktop branch now contains streamed 16x16 voxel chunks, the legacy world's nominal coordinate bounds and 64-block height, procedural terrain/caves/ores/trees, bedrock, editable blocks saved in SQLite, three local save slots, survival statistics, inventory, crafting, tools and mining tiers, armor, food, basic creatures/combat/drops, generated offline audio, and experimental direct TCP LAN player/block synchronization.
+The desktop branch now contains streamed 16x16 voxel chunks, the legacy world's nominal coordinate bounds and 64-block height, procedural terrain/caves/ores/trees, distant mountain silhouettes, moving clouds, water visuals, bedrock, editable blocks saved in SQLite, three local save slots, survival statistics, inventory, crafting, tools and mining tiers, armor, food, basic creatures/combat/drops, generated offline audio, and experimental direct TCP LAN player/block synchronization.
 
-This is an active migration, not a feature-complete release. The Python game has not yet been manually tested on Windows in this development environment. The old browser version includes additional details that still need parity work, such as distant mountain silhouettes, clouds/water presentation, a complete furnace smelting interface, richer creature behavior, and a polished inventory/equipment UI. LAN mode is an experimental one-peer local-network feature, not public internet matchmaking.
+This is an active migration, not a feature-complete release. The Python game has not yet been manually tested on Windows in this development environment. The old browser version includes additional details that still need parity work, such as a complete furnace smelting interface, richer creature behavior, and a polished inventory/equipment UI. LAN mode is an experimental one-peer local-network feature, not public internet matchmaking.
 
 ## Windows build
 
