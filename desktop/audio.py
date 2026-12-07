@@ -67,6 +67,15 @@ class GameAudio:
         except Exception:
             self.enabled = False
 
+    def toggle(self) -> bool:
+        self.enabled = not self.enabled
+        try:
+            if self.music:
+                self.music.volume = 0.35 if self.enabled else 0
+        except Exception:
+            pass
+        return self.enabled
+
     def play(self, name: str) -> None:
         if not self.enabled or name not in self.files or name == "music":
             return
