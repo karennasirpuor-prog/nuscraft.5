@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ursina import Ursina, Entity, Sky, color, Vec3, application
+from ursina import Ursina, Entity, Sky, color, Vec3, camera, window, application
 from ursina.prefabs.first_person_controller import FirstPersonController
 
-APP_DIR = Path.home() / "AppData" / "Local" / "NusCraft5"
+import os\nAPP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_FILE = APP_DIR / "settings.json"
 
@@ -20,9 +20,7 @@ CONFIG_FILE = APP_DIR / "settings.json"
 def load_settings() -> dict:
     try:
         # The launcher stores settings in the standard Windows AppData location.
-        from PySide6.QtCore import QStandardPaths
-        root = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
-        path = root / "NusCraft5" / "settings.json"
+        root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))\n        path = root / "NusCraft5" / "settings.json"
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return {}
