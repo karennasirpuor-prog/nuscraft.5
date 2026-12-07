@@ -55,7 +55,7 @@ class Launcher(QMainWindow):
         choose = QPushButton("انتخاب پوشه هوش مصنوعی")
         choose.clicked.connect(self.choose_ai_folder)
 
-        self.ai_status = QLabel(self.status_text())
+        self.lan_ip = QLineEdit(self.config.get("lan_ip", ""))\n        self.lan_ip.setPlaceholderText("IP هم‌بازی در شبکه محلی (برای اتصال)")\n        self.lan_ip.editingFinished.connect(self.save_lan_ip)\n\n        self.ai_status = QLabel(self.status_text())
         self.ai_status.setObjectName("status")
 
         start = QPushButton("شروع بازی")
@@ -74,7 +74,7 @@ class Launcher(QMainWindow):
         layout.addWidget(QLabel("هوش مصنوعی محلی"))
         layout.addWidget(self.ai_path)
         layout.addWidget(choose)
-        layout.addWidget(self.ai_status)
+        layout.addWidget(QLabel("اتصال چندنفره در شبکه محلی (اختیاری)"))\n        layout.addWidget(self.lan_ip)\n        layout.addWidget(self.ai_status)
         layout.addStretch(1)
         layout.addWidget(start)
         layout.addWidget(note)
@@ -97,7 +97,7 @@ class Launcher(QMainWindow):
             QPushButton#start:hover { background: #93f0d0; }
         """)
 
-    def status_text(self) -> str:
+    def save_lan_ip(self):\n        self.config["lan_ip"] = self.lan_ip.text().strip()\n        write_config(self.config)\n\n    def status_text(self) -> str:
         folder = self.config.get("ai_folder", "")
         if folder and Path(folder).is_dir():
             return "پوشه انتخاب شده است؛ بارگذاری مدل تا آماده‌شدن پروژه هوش مصنوعی غیرفعال می‌ماند."
