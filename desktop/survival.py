@@ -39,7 +39,7 @@ RECIPES = [
     ("diamond_sword",1,{"diamond_ore":2,"stick":1}),
     ("iron_ingot",1,{"iron_ore":1,"coal":1}), ("gold_ingot",1,{"gold_ore":1,"coal":1}),
     ("furnace",1,{"stone":8}), ("torch",4,{"coal":1,"stick":1}),
-    ("bread",1,{"wheat":3}), ("leather_helmet",1,{"leather":5}),
+    ("leather_helmet",1,{"leather":5}),
     ("leather_chest",1,{"leather":8}), ("leather_legs",1,{"leather":7}),
     ("leather_boots",1,{"leather":4}), ("iron_helmet",1,{"iron_ingot":5}),
     ("iron_chest",1,{"iron_ingot":8}), ("iron_legs",1,{"iron_ingot":7}),
