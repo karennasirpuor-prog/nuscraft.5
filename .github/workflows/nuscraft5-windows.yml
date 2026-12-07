@@ -10,7 +10,7 @@ on:
       - "desktop/**"
       - "requirements.txt"
       - "run_nuscraft.py"
-      - ".github/workflows/nuscraft7-windows.yml"
+      - ".github/workflows/nuscraft5-windows.yml"
   workflow_dispatch:
 
 jobs:
