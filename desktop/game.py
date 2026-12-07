@@ -158,8 +158,10 @@ def input(key):
         return
     if key == "b":
         if companion is None:
+            companion_x, companion_z = player.x + 2, player.z + 2
+            companion_y = terrain_height(round(companion_x), round(companion_z)) + 0.85
             companion = AICompanion(
-                player.position + Vec3(2, 0, 2), terrain_height,
+                Vec3(companion_x, companion_y, companion_z), terrain_height,
                 APP_DIR / "nuscraft5_companion_q.json"
             )
             notify("همراه هوشمند مستقل وارد جهان شد")
