@@ -36,14 +36,15 @@ The first launch creates local settings and save files under the current Windows
 - G: equip selected armor while inventory is open
 - M: mute/unmute generated music and sound effects
 - V: attack a nearby creature
-- B: turn the in-game learning agent on/off (it learns a basic approach/attack policy against hostile creatures)
+- B: spawn/stop the independent AI companion (a second character with its own position, survival stats and learning table)
+- N: toggle the experimental player-control agent (temporarily takes over your character)
 - F2/F3/F4: switch between three local world slots
 - F9: host a direct LAN session on TCP port 47825
 - F10: connect to the LAN IP saved in the launcher
 
 ## In-game learning agent
 
-Press **B** during play to let the starter learning agent control movement and attacks; press **B** again to return control. It uses a small tabular Q-learning policy, observes nearby hostile creatures and survival stats, and saves its own experience table to `%APPDATA%\\NusCraft5\\nuscraft5_agent_q.json`. This is a first playable learning prototype, not a trained general-purpose player and not the separate Persian NUS language model.
+Press **B** to spawn an independent companion beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** again to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft5\\nuscraft5_companion_q.json`. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
 
 ## Local AI folder
 
@@ -53,7 +54,7 @@ The launcher can register a complete local AI folder. At this stage it stores th
 
 The desktop branch now contains streamed 16x16 voxel chunks, the legacy world's nominal coordinate bounds and 64-block height, procedural terrain/caves/ores/trees, distant mountain silhouettes, moving clouds, water visuals, bedrock, editable blocks saved in SQLite, three local save slots, survival statistics, inventory, crafting, tools and mining tiers, armor, food, basic creatures/combat/drops, generated offline audio, and experimental direct TCP LAN player/block synchronization.
 
-This is an active migration, not a feature-complete release. The Python game has not yet been manually tested on Windows in this development environment. The old browser version includes additional details that still need parity work, such as a complete furnace smelting interface, richer creature behavior, and a polished inventory/equipment UI. LAN mode is an experimental one-peer local-network feature, not public internet matchmaking.
+This is an active migration, not a feature-complete release. The Python game has not yet been manually tested interactively on Windows in this development environment; the automated Windows build and unit-test workflow is the current validation gate. The old browser version includes additional details that still need parity work, such as a complete furnace smelting interface, richer creature behavior, and a polished inventory/equipment UI. LAN mode is an experimental one-peer local-network feature, not public internet matchmaking.
 
 ## Windows build
 
