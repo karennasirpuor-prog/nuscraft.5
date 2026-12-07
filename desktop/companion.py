@@ -8,13 +8,18 @@ from ursina import Entity, Vec3, color, raycast
 from ai_agent import LearningAgent
 from body_rig import HumanoidRig
 from survival import Survival
+from semantic_actions import SkillController
 
 
 class AICompanion:
     """A second in-world actor with its own body, survival state and learned policy."""
 
-    def __init__(self, position, height_at, save_path: Path):
+    def __init__(self, position, height_at, save_path: Path, world=None):
         self.height_at = height_at
+        self.world = world
+        self.skills = SkillController(save_path.with_name('nuscraft7_companion_skills.json'))
+        self.skill_clock = 0.0
+        self.current_skill = 'follow'
         self.body = Entity(
             model="cube", name="nuscraft-ai-companion",
             position=position, scale=(1, 1, 1),
@@ -31,6 +36,7 @@ class AICompanion:
         self.vertical_velocity = 0.0
         self.on_ground = True
         self.last_action = "wait"
+        self.task_message = 'ready'
 
     def update(self, human, creatures, dt: float) -> None:
         if not self.enabled or not self.body.enabled:
@@ -64,6 +70,15 @@ class AICompanion:
             reward += max(-1.0, min(1.0, self.last_distance-distance)) * 0.1
         self.agent.observe_transition(state, reward)
         action = self.agent.decide(state)
+        self.skill_clock += step
+        has_blocks = any(v > 0 for k,v in self.survival.inventory.items() if k in ('dirt','stone','wood','grass','brick'))
+        goal = 'combat' if target is not None and distance is not None and distance < 8 else ('travel' if follow_distance > 8 else ('manipulate' if has_blocks and self.world is not None else 'social'))
+        context = self.skills.context(goal, bool(distance is not None and distance < 3), has_blocks)
+        if self.skill_clock >= 1.8:
+            self.skill_clock = 0.0
+            self.skills.learn(0.08 if action != 'wait' else 0.01, context)
+            self.current_skill = self.skills.choose(context, goal)
+            self.skills.begin(context, self.current_skill)
         self.last_action = action
         was_moving = False
 
@@ -94,6 +109,19 @@ class AICompanion:
             self.on_ground = False
 
         self._apply_vertical_motion(step)
+        if self.current_skill in ('sit','sleep','stand','wave'):
+            action = self.current_skill
+        elif self.current_skill == 'run' and follow_distance > 5:
+            direction = follow.normalized()
+            self.body.rotation_y = math.degrees(math.atan2(direction.x,direction.z))
+            self.body.position += direction * self.speed * 1.45 * step
+            was_moving = True
+            action = 'run'
+        elif self.current_skill == 'jump' and self.on_ground:
+            self.vertical_velocity = 5.2
+            self.on_ground = False
+            action = 'jump'
+        self.rig.set_action(action)
         self.rig.update(step, moving=was_moving, action=action,
                         vertical_velocity=self.vertical_velocity)
         self.survival.tick(step)
@@ -113,4 +141,5 @@ class AICompanion:
 
     def close(self) -> None:
         self.agent.save()
+        self.skills.save()
         self.body.disable()
