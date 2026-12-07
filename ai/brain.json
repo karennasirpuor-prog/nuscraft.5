@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "description": "Python-trained perceptron model for offline NusCraft creature behavior.",
+  "features": [
+    "bias",
+    "distance",
+    "player_approaching",
+    "timid"
+  ],
+  "weights": [
+    0.36,
+    -0.72,
+    -0.18,
+    1.12
+  ],
+  "threshold": 0
+}
