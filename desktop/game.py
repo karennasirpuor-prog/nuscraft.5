@@ -93,8 +93,10 @@ def save_current() -> None:
 
 
 def switch_world(slot: str) -> None:
-    global active_slot, world, survival, creatures, last_chunk
+    global active_slot, world, survival, creatures, last_chunk, pending_mine
     save_current()
+    pending_mine = None
+    creatures.close()
     world.close()
     active_slot = slot
     world = VoxelWorld(WORLD_DB, active_slot)
