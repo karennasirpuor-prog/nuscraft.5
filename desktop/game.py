@@ -8,7 +8,7 @@ from pathlib import Path
 from ursina import Ursina, Entity, Sky, color, Vec3, camera, window, application, Text, raycast, time
 from ursina.prefabs.first_person_controller import FirstPersonController
 from world import VoxelWorld, terrain_height, CHUNK_SIZE
-from survival import Survival, ITEMS\nfrom creatures import CreatureSystem
+from survival import Survival, ITEMS\nfrom creatures import CreatureSystem\nfrom audio import GameAudio
 
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,7 @@ spawn_x, spawn_z = float(saved.get("x", 0)), float(saved.get("z", 0))
 spawn_y = float(saved.get("y", terrain_height(int(spawn_x), int(spawn_z)) + 3))
 player = FirstPersonController(position=Vec3(spawn_x, spawn_y, spawn_z), speed=5)
 player.cursor.visible = False
-player.gravity = 0.8\ncreatures = CreatureSystem(terrain_height)
+player.gravity = 0.8\ncreatures = CreatureSystem(terrain_height)\ngame_audio = GameAudio()
 
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
@@ -68,7 +68,7 @@ def targeted_block():
 
 def input(key):
     global selected_index, inventory_open
-    if key == "v":\n        notify(creatures.attack_nearby(player,survival))\n        return\n    if key == "e":
+    if key == "v":\n        game_audio.play("hit")\n        notify(creatures.attack_nearby(player,survival))\n        return\n    if key == "e":
         inventory_open = not inventory_open
         inventory_text.enabled = inventory_open
         notify("کوله‌پشتی باز شد" if inventory_open else "کوله‌پشتی بسته شد")
@@ -147,7 +147,7 @@ def on_exit():
     try:
         PLAYER_FILE.write_text(json.dumps({"x":player.x,"y":player.y,"z":player.z}, indent=2), encoding="utf-8")
         SURVIVAL_FILE.write_text(json.dumps(survival.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
-        world.close()
+        world.close()\n        game_audio.close()
     except Exception:
         pass
 
