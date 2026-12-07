@@ -123,7 +123,15 @@ class VoxelWorld:
         if key in self.edits:
             return self.edits[key]
         block = terrain_block(x,y,z)
-        return block if block else _tree_block(x,y,z)
+        if block is not None:
+            return block
+        # Trees only occupy a narrow band above the local surface. Avoid the
+        # expensive 5x5 tree-origin scan for underground and high-sky cells.
+        if 0 <= y < WORLD_HEIGHT:
+            top = terrain_height(x, z)
+            if top < y <= top + 6:
+                return _tree_block(x,y,z)
+        return None
 
     def set_block(self, x: int, y: int, z: int, block: str | None) -> None:
         if y <= 0 or y >= WORLD_HEIGHT or abs(x) >= WORLD_HALF or abs(z) >= WORLD_HALF:
