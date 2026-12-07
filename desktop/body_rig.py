@@ -6,7 +6,7 @@ import math
 from ursina import Entity, color
 
 
-def gait_swing(phase: float, amplitude: float = 0.55) -> float:
+def gait_swing(phase: float, amplitude: float = 32.0) -> float:
     """Return a smooth, repeatable limb swing angle for a normalized gait phase."""
     return math.sin(phase * math.tau) * amplitude
 
@@ -59,7 +59,7 @@ class HumanoidRig:
     def update(self, dt: float, moving: bool = False, action: str = "wait",
                vertical_velocity: float = 0.0) -> None:
         self.phase = (self.phase + max(0.0, dt) * (2.4 if moving else 0.7)) % 1.0
-        swing = gait_swing(self.phase) if moving else 0.035 * math.sin(self.phase * math.tau)
+        swing = gait_swing(self.phase) if moving else 2.0 * math.sin(self.phase * math.tau)
         self.left_leg.rotation_x = swing
         self.right_leg.rotation_x = -swing
         self.left_arm.rotation_x = -swing * 0.85
@@ -68,12 +68,12 @@ class HumanoidRig:
         self.torso.scale_y = 0.66 + (0.012 * math.sin(self.phase * math.tau))
 
         if vertical_velocity > 0.5:
-            self.left_arm.rotation_x = -0.9
-            self.right_arm.rotation_x = -0.9
-            self.left_leg.rotation_x = 0.25
-            self.right_leg.rotation_x = 0.25
+            self.left_arm.rotation_x = -65.0
+            self.right_arm.rotation_x = -65.0
+            self.left_leg.rotation_x = 18.0
+            self.right_leg.rotation_x = 18.0
         if action == "attack":
-            self.right_arm.rotation_x = -1.15
-            self.right_arm.rotation_z = -0.18
+            self.right_arm.rotation_x = -70.0
+            self.right_arm.rotation_z = -12.0
         else:
             self.right_arm.rotation_z = 0
