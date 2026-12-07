@@ -2,3 +2,4 @@
 ursina>=7.0.0
 PySide6>=6.7.0
 pyinstaller>=6.8.0
+numpy>=1.26.4,<3
