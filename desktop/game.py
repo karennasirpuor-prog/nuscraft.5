@@ -21,6 +21,7 @@ from audio import GameAudio
 from network import LanSession
 from environment import Environment
 from ai_agent import LearningAgent
+from companion import AICompanion
 
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -70,6 +71,7 @@ network = LanSession()
 agent = LearningAgent(APP_DIR / "nuscraft5_agent_q.json")
 agent_enabled = False
 agent_clock = 0.0
+companion = None
 remote_player = None
 network_clock = 0.0
 settings = read_json(SETTINGS_FILE)
@@ -77,7 +79,7 @@ settings = read_json(SETTINGS_FILE)
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
 Text("NUSCRAFT 5", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
-Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | M صدا | V حمله | E کوله‌پشتی | B هوش مصنوعی",
+Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | M صدا | V حمله | E کوله‌پشتی | B همراه هوشمند | N کنترل آزمایشی",
      position=(-0.86,-0.46), scale=0.62, color=color.white)
 stats_text = Text("", position=(0.35,0.46), scale=0.72, color=color.white)
 inventory_text = Text("", position=(-0.55,0.30), scale=0.68, color=color.white, background=True)
@@ -134,7 +136,7 @@ def targeted_block():
 
 
 def input(key):
-    global selected_index, inventory_open, recipe_index, pending_mine
+    global selected_index, inventory_open, recipe_index, pending_mine, companion, agent_enabled
     if key in ("f2","f3","f4") and not inventory_open:
         switch_world("world-" + str(int(key[1:])-1))
         return
@@ -155,10 +157,21 @@ def input(key):
                 notify("اتصال LAN ناموفق بود: " + str(exc))
         return
     if key == "b":
-        global agent_enabled
+        if companion is None:
+            companion = AICompanion(
+                player.position + Vec3(2, 0, 2), terrain_height,
+                APP_DIR / "nuscraft5_companion_q.json"
+            )
+            notify("همراه هوشمند مستقل وارد جهان شد")
+        else:
+            companion.enabled = not companion.enabled
+            companion.body.enabled = companion.enabled
+            notify("همراه هوشمند فعال شد" if companion.enabled else "همراه هوشمند متوقف شد")
+        return
+    if key == "n":
         agent_enabled = not agent_enabled
         agent.previous = None
-        notify("هوش مصنوعی روشن شد" if agent_enabled else "هوش مصنوعی خاموش شد")
+        notify("کنترل آزمایشی بازیکن روشن شد" if agent_enabled else "کنترل آزمایشی بازیکن خاموش شد")
         return
     if key == "m":
         notify("صدا روشن شد" if game_audio.toggle() else "صدا خاموش شد")
@@ -261,6 +274,8 @@ def update():
             pending_mine = None
     survival.tick(time.dt)
     creatures.update(player,survival)
+    if companion is not None:
+        companion.update(player, creatures, time.dt)
     environment.update(time.dt)
 
     if agent_enabled:
@@ -363,6 +378,8 @@ def on_exit():
         game_audio.close()
         network.close()
         agent.save()
+        if companion is not None:
+            companion.close()
         environment.close()
     except Exception:
         pass
