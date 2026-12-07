@@ -20,6 +20,7 @@ from creatures import CreatureSystem
 from audio import GameAudio
 from network import LanSession
 from environment import Environment
+from ai_agent import LearningAgent
 
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -66,6 +67,9 @@ player.gravity = 0.8
 creatures = CreatureSystem(terrain_height)
 game_audio = GameAudio()
 network = LanSession()
+agent = LearningAgent(APP_DIR / "nuscraft5_agent_q.json")
+agent_enabled = False
+agent_clock = 0.0
 remote_player = None
 network_clock = 0.0
 settings = read_json(SETTINGS_FILE)
@@ -150,6 +154,12 @@ def input(key):
             except OSError as exc:
                 notify("اتصال LAN ناموفق بود: " + str(exc))
         return
+    if key == "b":
+        global agent_enabled
+        agent_enabled = not agent_enabled
+        agent.previous = None
+        notify("هوش مصنوعی روشن شد" if agent_enabled else "هوش مصنوعی خاموش شد")
+        return
     if key == "m":
         notify("صدا روشن شد" if game_audio.toggle() else "صدا خاموش شد")
         return
@@ -230,7 +240,7 @@ def input(key):
 
 
 def update():
-    global last_chunk, save_clock, status_clock, network_clock, remote_player, pending_mine
+    global last_chunk, save_clock, status_clock, network_clock, remote_player, pending_mine, agent_clock
     chunk = (int(player.x // CHUNK_SIZE), int(player.z // CHUNK_SIZE))
     if chunk != last_chunk:
         world.update_around(player.x, player.z)
@@ -252,6 +262,56 @@ def update():
     survival.tick(time.dt)
     creatures.update(player,survival)
     environment.update(time.dt)
+
+    if agent_enabled:
+        agent_clock += time.dt
+        if agent_clock >= 0.28:
+            agent_clock = 0.0
+            hostile = [c for c in creatures.creatures if c.hostile and c.body.enabled]
+            target = min(hostile, key=lambda c: (c.body.position-player.position).length(),
+                         default=None)
+            distance_to_target = ((target.body.position-player.position).length()
+                                  if target else None)
+            if target is not None:
+                dx, dz = target.body.x-player.x, target.body.z-player.z
+                desired = math.degrees(math.atan2(dx, dz))
+                relative = (desired-player.rotation_y+180) % 360-180
+            else:
+                relative = 0.0
+            state = agent.make_state(distance_to_target, relative,
+                                     survival.health, survival.hunger)
+            reward = 0.015
+            if agent.last_distance is not None and distance_to_target is not None:
+                reward += max(-1.0, min(1.0, agent.last_distance-distance_to_target)) * 0.12
+            if agent.last_health is not None:
+                reward += (survival.health-agent.last_health) * 0.5
+            reward += getattr(agent, "reward_bonus", 0.0)
+            agent.reward_bonus = 0.0
+            agent.observe_transition(state, reward)
+            action = agent.decide(state)
+            if action == "turn_left":
+                player.rotation_y -= 25
+            elif action == "turn_right":
+                player.rotation_y += 25
+            elif action == "forward":
+                direction = Vec3(player.forward.x, 0, player.forward.z).normalized()
+                obstacle = raycast(player.position+Vec3(0,0.8,0), direction,
+                                   distance=0.65, ignore=(player,))
+                if not obstacle.hit:
+                    player.position += direction * (player.speed * 0.28)
+                else:
+                    agent.reward_bonus = -0.15
+            elif action == "jump":
+                player.jump()
+            elif action == "attack" and distance_to_target is not None and distance_to_target < 3.2:
+                before = target.health
+                creatures.attack_nearby(player,survival)
+                if target.health < before:
+                    agent.reward_bonus = 0.8
+            agent.last_distance = distance_to_target
+            agent.last_health = survival.health
+            if agent.steps and agent.steps % 25 == 0:
+                agent.save()
 
     for packet in network.poll():
         if packet.get("type") == "player":
@@ -302,6 +362,7 @@ def on_exit():
         world.close()
         game_audio.close()
         network.close()
+        agent.save()
         environment.close()
     except Exception:
         pass
