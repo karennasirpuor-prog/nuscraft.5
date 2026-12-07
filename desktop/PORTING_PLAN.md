@@ -1,6 +1,6 @@
 # NusCraft 5 migration checklist
 
-The original browser implementation remains in the repository as the feature reference. Do not remove it until the corresponding desktop behavior is implemented and tested.
+The original browser implementation remains in the repository as a separate edition and feature reference. Do not remove it until the corresponding desktop behavior is implemented and tested.
 
 ## Implemented in the Python desktop code (runtime validation still pending)
 
@@ -22,15 +22,16 @@ The original browser implementation remains in the repository as the feature ref
 
 - [ ] Verify chunk mesh rendering/collision and performance on Windows 10/11
 - [ ] Verify world edits, chunk-boundary edits and all three save slots in a real session
-- [ ] Restore distant mountain silhouettes, clouds and water visuals
 - [ ] Complete furnace fuel/smelting interface and torch lighting
 - [ ] Expand creature types, animations, health feedback and drops
 - [ ] Polish inventory, hotbar, armor slots, crafting and death/respawn UI
 - [ ] Test LAN host/client on two Windows devices; document firewall permission and IP steps
-- [ ] Connect the AI folder to the separate AI project's real model/runtime interface when available
+- [ ] Implement and test the NusCraft 5 player-learning bridge described in [AI_INTEGRATION.md](AI_INTEGRATION.md)
 - [ ] Build and test the installer on clean Windows 10 and Windows 11 systems
 - [ ] Verify offline operation after installation with network disabled
 
 ## Important boundaries
 
-The AI folder option only records a folder path. No AI model is fabricated, trained, downloaded, or loaded by this game yet. LAN multiplayer is direct local-network connectivity for one peer; it is not an online public server or matchmaking service. The browser implementation is retained until all desktop replacements are verified.
+NusCraft 5 is intended to control **this NusCraft game's own Python/Ursina desktop runtime**, not Minecraft Java Edition. The AI folder option currently only records a folder path; it does not load a model or control the player. The existing `ai/train_brain.py` trains a small behavior classifier for in-game creatures; it is not the player-learning agent. The browser edition is a separate JavaScript/Three.js implementation and will need its own adapter if AI control is added there.
+
+The AI bridge is planned work. Begin with read-only observations, then movement-only control in a local test world. Keep the existing NUS AI model/checkpoints and training process separate and untouched. LAN multiplayer is direct local-network connectivity for one peer; it is not an online public server or matchmaking service.
