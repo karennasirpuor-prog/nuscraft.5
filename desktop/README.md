@@ -59,3 +59,10 @@ This is an active migration, not a feature-complete release. The Python game has
 ## Windows build
 
 A GitHub Actions workflow is configured at `.github/workflows/nuscraft5-windows.yml`. It checks Python syntax, runs the survival unit tests, packages the game and launcher separately, assembles an offline application folder, and attempts to create an Inno Setup installer. A downloadable installer should only be considered ready after that workflow succeeds and the resulting build is tested on a clean Windows 10/11 machine.
+
+
+## Expanded humanoid companion skills
+
+The procedural companion includes a named body-part map (head, torso, upper arms, forearms, hands, thighs, shins and feet), five independently animated fingers per hand, and semantic poses for stand, walk, run, sit, sleep, wave, grab, build, jump and attack. A persistent skill controller selects actions for coarse goals and updates action values from experience. With a world reference, grab/build skills can harvest one adjacent non-bedrock voxel into its inventory and place an owned block in an empty adjacent cell.
+
+This is still a prototype: body-part recognition is an internal named-part map, not computer vision or self-awareness; grasping is approximated by voxel interaction rather than physical hand contact; and learning is tabular reinforcement learning, not a general neural motor policy. The Ursina Windows runtime still requires interactive testing.
