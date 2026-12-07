@@ -34,9 +34,10 @@ The first launch creates local settings and save files under the current Windows
 - [ and ] then Enter: browse and craft recipes
 - F: eat selected food while inventory is open
 - G: equip selected armor while inventory is open
+- M: mute/unmute generated music and sound effects
 - V: attack a nearby creature
 - F2/F3/F4: switch between three local world slots
-- F9: host a direct LAN session
+- F9: host a direct LAN session on TCP port 47825
 - F10: connect to the LAN IP saved in the launcher
 
 ## Local AI folder
