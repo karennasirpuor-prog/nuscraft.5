@@ -40,7 +40,7 @@ class Launcher(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP_NAME)
-        self.setMinimumSize(560, 390)
+        self.setMinimumSize(560, 470)
         self.config = read_config()
 
         title = QLabel("NUSCRAFT 5")
@@ -55,26 +55,32 @@ class Launcher(QMainWindow):
         choose = QPushButton("انتخاب پوشه هوش مصنوعی")
         choose.clicked.connect(self.choose_ai_folder)
 
-        self.lan_ip = QLineEdit(self.config.get("lan_ip", ""))\n        self.lan_ip.setPlaceholderText("IP هم‌بازی در شبکه محلی (برای اتصال)")\n        self.lan_ip.editingFinished.connect(self.save_lan_ip)\n\n        self.ai_status = QLabel(self.status_text())
+        self.lan_ip = QLineEdit(self.config.get("lan_ip", ""))
+        self.lan_ip.setPlaceholderText("IP هم‌بازی در شبکه محلی (برای اتصال)")
+        self.lan_ip.editingFinished.connect(self.save_lan_ip)
+
+        self.ai_status = QLabel(self.status_text())
         self.ai_status.setObjectName("status")
 
         start = QPushButton("شروع بازی")
         start.setObjectName("start")
         start.clicked.connect(self.start_game)
 
-        note = QLabel("این نسخه برای اجرا به اینترنت نیاز ندارد. مدل هوش مصنوعی ساخته یا دانلود نمی‌شود؛ فقط پوشه‌ای که انتخاب می‌کنی ثبت می‌شود.")
+        note = QLabel("بازی برای اجرا به اینترنت نیاز ندارد. هوش مصنوعی ساخته یا دانلود نمی‌شود؛ فقط مسیر پوشه کامل آن ثبت می‌شود.")
         note.setWordWrap(True)
         note.setObjectName("note")
 
         layout = QVBoxLayout()
-        layout.setSpacing(16)
+        layout.setSpacing(14)
         layout.addWidget(title)
         layout.addWidget(subtitle)
-        layout.addSpacing(12)
+        layout.addSpacing(8)
         layout.addWidget(QLabel("هوش مصنوعی محلی"))
         layout.addWidget(self.ai_path)
         layout.addWidget(choose)
-        layout.addWidget(QLabel("اتصال چندنفره در شبکه محلی (اختیاری)"))\n        layout.addWidget(self.lan_ip)\n        layout.addWidget(self.ai_status)
+        layout.addWidget(QLabel("اتصال چندنفره در شبکه محلی (اختیاری)"))
+        layout.addWidget(self.lan_ip)
+        layout.addWidget(self.ai_status)
         layout.addStretch(1)
         layout.addWidget(start)
         layout.addWidget(note)
@@ -97,11 +103,15 @@ class Launcher(QMainWindow):
             QPushButton#start:hover { background: #93f0d0; }
         """)
 
-    def save_lan_ip(self):\n        self.config["lan_ip"] = self.lan_ip.text().strip()\n        write_config(self.config)\n\n    def status_text(self) -> str:
+    def save_lan_ip(self):
+        self.config["lan_ip"] = self.lan_ip.text().strip()
+        write_config(self.config)
+
+    def status_text(self) -> str:
         folder = self.config.get("ai_folder", "")
         if folder and Path(folder).is_dir():
-            return "پوشه انتخاب شده است؛ بارگذاری مدل تا آماده‌شدن پروژه هوش مصنوعی غیرفعال می‌ماند."
-        return "هنوز پوشه‌ای انتخاب نشده است."
+            return "پوشه انتخاب شده است؛ اتصال مدل پس از مشخص‌شدن قالب پروژه هوش مصنوعی انجام می‌شود."
+        return "هنوز پوشه‌ای برای هوش مصنوعی انتخاب نشده است."
 
     def choose_ai_folder(self):
         folder = QFileDialog.getExistingDirectory(self, "انتخاب پوشه کامل هوش مصنوعی")
@@ -113,9 +123,15 @@ class Launcher(QMainWindow):
         self.ai_status.setText(self.status_text())
 
     def start_game(self):
-        game_file = Path(__file__).with_name("game.py")
         try:
-            subprocess.Popen([sys.executable, str(game_file)], cwd=str(game_file.parent), env=os.environ.copy())
+            if getattr(sys, "frozen", False):
+                packaged_game = Path(sys.executable).parent / "game" / "NusCraft5Game.exe"
+                if not packaged_game.is_file():
+                    raise FileNotFoundError(f"فایل بازی پیدا نشد: {packaged_game}")
+                subprocess.Popen([str(packaged_game)], cwd=str(packaged_game.parent), env=os.environ.copy())
+            else:
+                game_file = Path(__file__).with_name("game.py")
+                subprocess.Popen([sys.executable, str(game_file)], cwd=str(game_file.parent), env=os.environ.copy())
         except OSError as exc:
             QMessageBox.critical(self, "خطا", f"اجرای بازی ناموفق بود:\n{exc}")
 
