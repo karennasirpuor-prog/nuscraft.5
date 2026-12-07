@@ -76,6 +76,7 @@ recipe_index = 0
 last_chunk = None
 save_clock = 0.0
 status_clock = 0.0
+pending_mine = None
 
 
 def notify(message: str) -> None:
@@ -118,7 +119,7 @@ def targeted_block():
 
 
 def input(key):
-    global selected_index, inventory_open, recipe_index
+    global selected_index, inventory_open, recipe_index, pending_mine
     if key in ("f2","f3","f4") and not inventory_open:
         switch_world("world-" + str(int(key[1:])-1))
         return
@@ -190,12 +191,9 @@ def input(key):
         if not survival.can_mine(block):
             notify("برای استخراج این بلوک کلنگ قوی‌تری لازم است")
             return
-        world.set_block(x,y,z,None)
-        network.send({"type":"block","x":x,"y":y,"z":z,"block":None})
-        game_audio.play("break")
-        drop = "coal" if block == "coal_ore" else ("dirt" if block == "grass" else block)
-        survival.give(drop,1)
-        notify("بلوک شکسته شد: " + block)
+        duration = max(0.08, 0.65 / survival.mining_speed(block))
+        pending_mine = {"pos":(x,y,z),"block":block,"remaining":duration}
+        notify("در حال کندن: " + block)
     elif key == "right mouse down":
         target = targeted_block()
         if not target:
@@ -224,6 +222,19 @@ def update():
         world.update_around(player.x, player.z)
         last_chunk = chunk
 
+    if pending_mine:
+        pending_mine["remaining"] -= time.dt
+        if pending_mine["remaining"] <= 0:
+            x,y,z = pending_mine["pos"]
+            block = pending_mine["block"]
+            if world.block_at(x,y,z) == block:
+                world.set_block(x,y,z,None)
+                network.send({"type":"block","x":x,"y":y,"z":z,"block":None})
+                game_audio.play("break")
+                drop = "coal" if block == "coal_ore" else ("dirt" if block == "grass" else block)
+                survival.give(drop,1)
+                notify("بلوک شکسته شد: " + block)
+            pending_mine = None
     survival.tick(time.dt)
     creatures.update(player,survival)
 
