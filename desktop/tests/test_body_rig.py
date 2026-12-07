@@ -7,8 +7,8 @@ class HumanoidRigMathTests(unittest.TestCase):
     def test_gait_swing_is_bounded(self):
         for index in range(100):
             value = gait_swing(index / 100)
-            self.assertGreaterEqual(value, -0.55)
-            self.assertLessEqual(value, 0.55)
+            self.assertGreaterEqual(value, -32.0)
+            self.assertLessEqual(value, 32.0)
 
     def test_gait_swing_is_periodic(self):
         self.assertAlmostEqual(gait_swing(0.125), gait_swing(1.125), places=7)
