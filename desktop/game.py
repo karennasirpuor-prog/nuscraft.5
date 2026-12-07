@@ -12,7 +12,7 @@ from ursina import (
 from ursina.prefabs.first_person_controller import FirstPersonController
 
 from world import VoxelWorld, terrain_height, CHUNK_SIZE
-from survival import Survival, ITEMS
+from survival import Survival, ITEMS, RECIPES
 from creatures import CreatureSystem
 from audio import GameAudio
 from network import LanSession
@@ -20,10 +20,10 @@ from network import LanSession
 APP_DIR = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NusCraft5"
 APP_DIR.mkdir(parents=True, exist_ok=True)
 WORLD_DB = APP_DIR / "worlds.sqlite3"
-PLAYER_FILE = APP_DIR / "player.json"
-SURVIVAL_FILE = APP_DIR / "survival.json"
-BLOCKS = ["grass", "dirt", "stone", "wood", "leaves", "brick"]
-BLOCK_LABELS = ["چمن", "خاک", "سنگ", "چوب", "برگ", "آجر"]
+SETTINGS_FILE = APP_DIR / "settings.json"
+BLOCKS = ["grass", "dirt", "stone", "wood", "leaves", "brick", "furnace", "torch"]
+BLOCK_LABELS = ["چمن", "خاک", "سنگ", "چوب", "برگ", "آجر", "کوره", "مشعل"]
+active_slot = "world-1"
 
 
 def read_json(path: Path) -> dict:
@@ -33,13 +33,21 @@ def read_json(path: Path) -> dict:
         return {}
 
 
+def player_file(slot: str) -> Path:
+    return APP_DIR / f"player-{slot}.json"
+
+
+def survival_file(slot: str) -> Path:
+    return APP_DIR / f"survival-{slot}.json"
+
+
 app = Ursina(title="NusCraft 5", borderless=False)
 window.color = color.rgb(125, 180, 205)
 Sky()
 
-world = VoxelWorld(WORLD_DB)
-survival = Survival(read_json(SURVIVAL_FILE))
-saved = read_json(PLAYER_FILE)
+world = VoxelWorld(WORLD_DB, active_slot)
+survival = Survival(read_json(survival_file(active_slot)))
+saved = read_json(player_file(active_slot))
 spawn_x, spawn_z = float(saved.get("x", 0)), float(saved.get("z", 0))
 spawn_y = float(saved.get("y", terrain_height(int(spawn_x), int(spawn_z)) + 3))
 player = FirstPersonController(position=Vec3(spawn_x, spawn_y, spawn_z), speed=5)
@@ -51,26 +59,54 @@ game_audio = GameAudio()
 network = LanSession()
 remote_player = None
 network_clock = 0.0
-settings = read_json(APP_DIR / "settings.json")
+settings = read_json(SETTINGS_FILE)
 
 Entity(parent=camera.ui, model="quad", color=color.rgba(255,255,255,220),
        scale=(0.008,0.008), position=(0,0))
 Text("NUSCRAFT 5", position=(-0.86,0.46), scale=1.2, color=color.rgb(125,235,199))
-Text("WASD حرکت | Space پرش | کلیک چپ کندن | کلیک راست گذاشتن | V حمله | F9 میزبانی LAN | F10 اتصال LAN | E کوله‌پشتی",
+Text("WASD حرکت | Space پرش | کلیک چپ کندن | راست‌کلیک گذاشتن | Q انتخاب وسیله | V حمله | E کوله‌پشتی",
      position=(-0.86,-0.46), scale=0.62, color=color.white)
-stats_text = Text("", position=(0.45,0.46), scale=0.8, color=color.white)
-inventory_text = Text("", position=(-0.55,0.30), scale=0.72, color=color.white, background=True)
+stats_text = Text("", position=(0.35,0.46), scale=0.72, color=color.white)
+inventory_text = Text("", position=(-0.55,0.30), scale=0.68, color=color.white, background=True)
 inventory_text.enabled = False
 
 selected_index = 0
 inventory_open = False
+recipe_index = 0
 last_chunk = None
 save_clock = 0.0
 status_clock = 0.0
 
 
 def notify(message: str) -> None:
-    stats_text.text = f"❤️ {survival.health:.0f}/20   🍗 {survival.hunger:.0f}/20   🛡️ {survival.armor}   |   {message}"
+    stats_text.text = f"❤️ {survival.health:.0f}/20   🍗 {survival.hunger:.0f}/20   🛡️ {survival.armor} | {message}"
+
+
+def save_current() -> None:
+    player_file(active_slot).write_text(
+        json.dumps({"x":player.x,"y":player.y,"z":player.z}, indent=2), encoding="utf-8"
+    )
+    survival_file(active_slot).write_text(
+        json.dumps(survival.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def switch_world(slot: str) -> None:
+    global active_slot, world, survival, creatures, last_chunk
+    save_current()
+    world.close()
+    active_slot = slot
+    world = VoxelWorld(WORLD_DB, active_slot)
+    survival = Survival(read_json(survival_file(active_slot)))
+    saved_player = read_json(player_file(active_slot))
+    x,z = float(saved_player.get("x",0)),float(saved_player.get("z",0))
+    y = float(saved_player.get("y",terrain_height(int(x),int(z))+3))
+    player.position = Vec3(x,y,z)
+    player.velocity = Vec3(0,0,0)
+    creatures = CreatureSystem(terrain_height)
+    world.update_around(x,z)
+    last_chunk = (int(x // CHUNK_SIZE),int(z // CHUNK_SIZE))
+    notify("جهان بارگذاری شد: " + slot)
 
 
 def targeted_block():
@@ -82,7 +118,10 @@ def targeted_block():
 
 
 def input(key):
-    global selected_index, inventory_open
+    global selected_index, inventory_open, recipe_index
+    if key in ("f2","f3","f4") and not inventory_open:
+        switch_world("world-" + str(int(key[1:])-1))
+        return
     if key == "f9":
         try:
             notify(network.host())
@@ -108,6 +147,13 @@ def input(key):
         inventory_text.enabled = inventory_open
         notify("کوله‌پشتی باز شد" if inventory_open else "کوله‌پشتی بسته شد")
         return
+    if inventory_open and key in ("[","]"):
+        recipe_index = (recipe_index + (1 if key == "]" else -1)) % len(RECIPES)
+        return
+    if inventory_open and key == "enter":
+        item, _count, _cost = RECIPES[recipe_index]
+        notify(survival.craft(recipe_index))
+        return
     if key.startswith("f") and key[1:].isdigit() and inventory_open:
         index = int(key[1:]) - 1
         if 0 <= index < 12:
@@ -119,7 +165,17 @@ def input(key):
     if key == "g" and inventory_open:
         notify(survival.equip_selected())
         return
-    if key in ("1","2","3","4","5","6") and not inventory_open:
+    if key == "q":
+        available = [item for item,count in survival.inventory.items() if count > 0]
+        if available:
+            try:
+                current = available.index(survival.selected)
+            except ValueError:
+                current = -1
+            survival.selected = available[(current+1) % len(available)]
+            notify("وسیله انتخاب‌شده: " + ITEMS[survival.selected]["name"])
+        return
+    if key in tuple(str(n) for n in range(1,9)) and not inventory_open:
         selected_index = int(key)-1
         survival.selected = BLOCKS[selected_index]
         notify("بلوک انتخاب‌شده: " + BLOCK_LABELS[selected_index])
@@ -135,8 +191,10 @@ def input(key):
             notify("برای استخراج این بلوک کلنگ قوی‌تری لازم است")
             return
         world.set_block(x,y,z,None)
+        network.send({"type":"block","x":x,"y":y,"z":z,"block":None})
         game_audio.play("break")
-        survival.give("dirt" if block == "grass" else block, 1)
+        drop = "coal" if block == "coal_ore" else ("dirt" if block == "grass" else block)
+        survival.give(drop,1)
         notify("بلوک شکسته شد: " + block)
     elif key == "right mouse down":
         target = targeted_block()
@@ -150,6 +208,7 @@ def input(key):
         chosen = BLOCKS[selected_index]
         if world.block_at(x,y,z) is None and survival.inventory.get(chosen,0) > 0:
             world.set_block(x,y,z,chosen)
+            network.send({"type":"block","x":x,"y":y,"z":z,"block":chosen})
             survival.give(chosen,-1)
             notify("بلوک گذاشته شد: " + BLOCK_LABELS[selected_index])
         elif survival.inventory.get(chosen,0) <= 0:
@@ -176,6 +235,11 @@ def update():
             remote_player.position = Vec3(
                 float(packet.get("x",0)), float(packet.get("y",0)), float(packet.get("z",0))
             )
+        elif packet.get("type") == "block":
+            try:
+                world.set_block(int(packet["x"]),int(packet["y"]),int(packet["z"]),packet.get("block"))
+            except (KeyError,TypeError,ValueError):
+                pass
 
     network_clock += time.dt
     if network_clock >= 0.08:
@@ -185,22 +249,30 @@ def update():
     status_clock += time.dt
     if status_clock >= 1:
         status_clock = 0
-        stats_text.text = f"❤️ {survival.health:.0f}/20   🍗 {survival.hunger:.0f}/20   🛡️ {survival.armor}"
+        stats_text.text = (
+            f"❤️ {survival.health:.0f}/20   🍗 {survival.hunger:.0f}/20   "
+            f"🛡️ {survival.armor}   {active_slot}   {network.status}"
+        )
         if inventory_open:
             rows = [f"{ITEMS[k]['name']}: {v}" for k,v in survival.inventory.items() if v > 0]
-            inventory_text.text = "کوله‌پشتی / Inventory\n" + "\n".join(rows) + "\n\nF1-F12: ساخت | F: خوردن | G: پوشیدن زره"
+            recipe_item, recipe_count, recipe_cost = RECIPES[recipe_index]
+            costs = "، ".join(f"{ITEMS.get(k,{'name':k})['name']}×{v}" for k,v in recipe_cost.items())
+            inventory_text.text = (
+                "کوله‌پشتی / Inventory\n" + "\n".join(rows) +
+                f"\n\nوسیله فعال: {ITEMS[survival.selected]['name']}" +
+                f"\nدستور {recipe_index+1}: {ITEMS[recipe_item]['name']} ×{recipe_count} ({costs})" +
+                "\n[ و ] تغییر دستور، Enter ساخت، Q انتخاب وسیله، F خوردن، G پوشیدن زره"
+            )
 
     save_clock += time.dt
     if save_clock >= 10:
         save_clock = 0
-        PLAYER_FILE.write_text(json.dumps({"x":player.x,"y":player.y,"z":player.z}, indent=2), encoding="utf-8")
-        SURVIVAL_FILE.write_text(json.dumps(survival.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        save_current()
 
 
 def on_exit():
     try:
-        PLAYER_FILE.write_text(json.dumps({"x":player.x,"y":player.y,"z":player.z}, indent=2), encoding="utf-8")
-        SURVIVAL_FILE.write_text(json.dumps(survival.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        save_current()
         world.close()
         game_audio.close()
         network.close()
@@ -208,4 +280,6 @@ def on_exit():
         pass
 
 
+world.update_around(spawn_x,spawn_z)
+last_chunk = (int(spawn_x // CHUNK_SIZE),int(spawn_z // CHUNK_SIZE))
 app.run()
