@@ -1,41 +1,26 @@
-# ناس چت | NUS Chat
+# NusCraft
 
-نسخهٔ اولیهٔ پیام‌رسان وب با FastAPI، SQLite و WebSocket.
+A browser-based 3D voxel sandbox game. This repository is now dedicated to NusCraft; the previous Nus Chat application files have been removed from the current branch.
 
-## امکانات فعلی
-- ثبت‌نام و ورود با رمز عبور هش‌شده (scrypt)
-- توکن JWT برای نشست کاربر
-- پروفایل و جستجوی کاربران
-- گفتگوی خصوصی و ساخت گروه
-- پیام‌رسانی زنده با WebSocket
-- تاریخچه پیام‌ها
-- ارسال تصویر، فایل صوتی و PDF تا ۱۵ مگابایت
-- رابط فارسی و واکنش‌گرا
+## Play locally
+Open `index.html` through a static web server (ES modules require HTTP):
+- `npx serve .`
+- Open the local URL in a modern desktop browser.
 
-## اجرای محلی
-نیازمند Python 3.11 یا جدیدتر:
+## Publish with GitHub Pages
+In repository Settings → Pages, select **Deploy from a branch**, choose `main` and folder `/(root)`.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate  # ویندوز: .venv\\Scripts\\activate
-pip install -r requirements.txt
-cp .env.example .env
-# مقدار SECRET_KEY را در .env با یک مقدار تصادفی طولانی عوض کنید
-uvicorn app:app --reload
-```
+## Controls
+- WASD: move
+- Mouse: look around
+- Space: jump
+- Left click: break a block
+- Right click: place selected block
+- 1–6: select block
+- Esc: pause / release mouse
 
-سپس به http://127.0.0.1:8000 بروید.
+## Technology
+HTML, CSS, JavaScript and Three.js loaded as an ES module from jsDelivr. No backend or Python is required.
 
-## استقرار
-Dockerfile و render.yaml نمونهٔ استقرار هستند. برای محیط واقعی:
-1. مقدار ثابت و تصادفی SECRET_KEY را به‌عنوان secret تنظیم کنید.
-2. دیسک دائمی را به DATA_DIR متصل کنید؛ بدون دیسک دائمی SQLite و فایل‌ها ممکن است با restart از بین بروند.
-3. HTTPS را فعال کنید.
-4. محدودیت نرخ، اسکن فایل، سیاست نگهداری و پشتیبان‌گیری را پیش از استفاده عمومی اضافه کنید.
-5. برای مقیاس چندسروری، SQLite را با PostgreSQL و پیام‌رسانی داخلی را با Redis Pub/Sub یا سرویس WebSocket مدیریت‌شده جایگزین کنید.
-
-## نکتهٔ مهم دربارهٔ مخزن دیتابیس خصوصی GitHub
-GitHub یک دیتابیس آنلاین تراکنشی یا سرویس realtime نیست. پیام‌ها و اطلاعات کاربران را به‌صورت commit یا JSON در مخزن Git ذخیره نکنید؛ تاریخچهٔ commit می‌تواند اطلاعات حذف‌شده را نیز نگه دارد و هم‌زمانی نوشتن‌ها مشکل‌ساز است. این نسخه از SQLite روی دیسک دائمی سرور استفاده می‌کند. مخزن خصوصی `-` را می‌توان برای مستندات/نسخه‌بندی schema نگه داشت، نه برای پیام‌ها و اطلاعات زندهٔ کاربران.
-
-## محدودیت‌های نسخهٔ اولیه
-این نسخه برای آزمایش و توسعه است؛ رمزنگاری سرتاسری، تماس صوتی/تصویری، اعلان push، مدیریت کامل اعضای گروه، بازیابی رمز و کنترل پیشرفتهٔ سوءاستفاده هنوز پیاده‌سازی نشده‌اند. تا قبل از افزودن این موارد و بازبینی امنیتی، برای اطلاعات حساس یا استفاده عمومی گسترده مناسب نیست.
+## Current prototype scope
+This is an original voxel sandbox prototype, not an official Minecraft product or a complete feature-equivalent clone. It currently includes a generated block terrain, trees, distant mountains, clouds, lighting, shadows, first-person movement, jumping, block breaking and block placement. Multiplayer, crafting, inventory persistence, mobs, audio, saving worlds and mobile touch controls are not implemented yet.
