@@ -218,7 +218,7 @@ def input(key):
 
 
 def update():
-    global last_chunk, save_clock, status_clock, network_clock, remote_player
+    global last_chunk, save_clock, status_clock, network_clock, remote_player, pending_mine
     chunk = (int(player.x // CHUNK_SIZE), int(player.z // CHUNK_SIZE))
     if chunk != last_chunk:
         world.update_around(player.x, player.z)
