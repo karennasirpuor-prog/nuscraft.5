@@ -36,7 +36,7 @@ The first launch creates local settings and save files under the current Windows
 - G: equip selected armor while inventory is open
 - M: mute/unmute generated music and sound effects
 - V: attack a nearby creature
-- B: spawn/stop the independent AI companion (a second character with its own position, survival stats and learning table)
+- B: pause/resume the humanoid AI companion (spawned automatically when the world starts)
 - N: toggle the experimental player-control agent (temporarily takes over your character)
 - F2/F3/F4: switch between three local world slots
 - F9: host a direct LAN session on TCP port 47825
@@ -44,7 +44,7 @@ The first launch creates local settings and save files under the current Windows
 
 ## In-game learning agent
 
-An independent learning companion now spawns automatically beside the human player. It has its own body, position, survival/inventory object and Q-learning table; it follows the human and can approach/attack nearby hostile creatures. Press **B** to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft7\\nuscraft7_companion_q.json`. The companion learns using its own saved Q-learning table; it is not the separate Persian NUS language model. Press **N** for the older experimental mode that takes over the human player's controls. The companion is an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player.
+A humanoid learning companion spawns automatically beside the human player. Its articulated head, torso, arms, forearms, hands, legs and feet are animated procedurally; it swings its arms and legs while walking, raises its arms while jumping, and performs a simple punch pose when attacking. The actor root remains separate from the visible rig so navigation and combat can continue to use the existing position API. Jumping now uses vertical velocity and gravity rather than a one-frame position nudge. Press **B** to pause/resume it. Its experience is saved separately to `%APPDATA%\\NusCraft7\\nuscraft7_companion_q.json`. The companion learns using its own saved Q-learning table; it is not the separate Persian NUS language model. Press **N** for the older experimental mode that takes over the human player's controls. The companion is still an early prototype: it does not yet mine/build/craft autonomously, and hostile creatures still primarily target the human player. The humanoid animation is procedural placeholder geometry, not a skinned character model or a learned motion-capture policy.
 
 ## Local AI folder
 
