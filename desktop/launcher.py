@@ -6,7 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QVBoxLayout, QWidget
@@ -16,7 +15,7 @@ APP_NAME = "NusCraft 5"
 
 
 def data_dir() -> Path:
-    base = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
+    base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     folder = base / "NusCraft5"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
