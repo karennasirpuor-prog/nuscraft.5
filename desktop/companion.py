@@ -73,7 +73,7 @@ class AICompanion:
         action = self.agent.decide(state)
         self.skill_clock += step
         has_blocks = any(v > 0 for k,v in self.survival.inventory.items() if k in ('dirt','stone','wood','grass','brick'))
-        goal = 'combat' if target is not None and distance is not None and distance < 8 else ('travel' if follow_distance > 8 else ('manipulate' if has_blocks and self.world is not None else 'social'))
+        goal = 'combat' if target is not None and distance is not None and distance < 8 else ('rest' if self.survival.health < 8 or self.survival.hunger < 4 else ('travel' if follow_distance > 8 else ('manipulate' if has_blocks and self.world is not None else 'social')))
         context = self.skills.context(goal, bool(distance is not None and distance < 3), has_blocks)
         if self.skill_clock >= 1.8:
             self.skill_clock = 0.0
@@ -86,7 +86,7 @@ class AICompanion:
         follow = Vec3(human.x-self.body.x, 0, human.z-self.body.z)
         follow_distance = follow.length()
         if target is None or distance is None or distance > 10:
-            if follow_distance > 3:
+            if follow_distance > 3 and self.current_skill not in ('sit','sleep'):
                 direction = follow.normalized()
                 self.body.rotation_y = math.degrees(math.atan2(direction.x, direction.z))
                 obstacle = raycast(self.body.position + Vec3(0,0.65,0), direction,
