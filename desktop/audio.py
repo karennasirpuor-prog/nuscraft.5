@@ -4,7 +4,8 @@ from __future__ import annotations
 import math
 import struct
 import wave
-from pathlib import Path\nimport os
+from pathlib import Path
+import os
 
 from ursina import Audio
 
