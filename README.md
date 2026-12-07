@@ -1,35 +1,51 @@
-# NusCraft
+# نوس‌کرفت ۵ | NusCraft 5
 
-NusCraft is an original offline-first voxel sandbox prototype built with Three.js.
+NusCraft is an original voxel sandbox game project. It is **not Minecraft Java Edition** and NUSCraft 5's learning agent will connect to this game's own runtime and APIs.
 
-## World generation
-- Deterministic procedural world with a nominal footprint of **1,000,000 × 1,000,000 blocks** (coordinates ±500,000).
-- World height is **64 blocks**; Y=0 is an unbreakable Bedrock layer.
-- Terrain is generated in 16×16 chunks around the player and distant chunks are unloaded.
-- Procedural underground caves and coal, iron, gold and diamond ore.
-- Chunk streaming keeps the entire million-block map from being loaded into memory at once.
+## Game editions in this repository
 
-## Survival systems currently included
-- Local inventory, block placement and collection.
-- Crafting recipes for planks, sticks, tools, weapons, selected armor, furnace, torches and food/equipment.
-- Tool speed and pickaxe tier requirements for mining ores.
-- Health, hunger, armor values, eating and basic hostile-creature attacks.
-- Basic creature drops, sound effects and synthesized ambient music.
-- Touch movement, jump, mine/place/attack controls and touch camera look.
-- Three local world slots using IndexedDB.
+- **Browser/PWA edition:** JavaScript and Three.js. It runs offline after its first online load and stores local worlds in browser storage.
+- **Native Windows desktop edition:** Python 3 with Ursina (Panda3D), with a PySide6 launcher. Its game source is in `desktop/`.
 
-## Multiplayer
-The current multiplayer experiment is **peer-to-peer on a shared local network (LAN)** using WebRTC data channels. Players exchange an offer/answer text code manually in the multiplayer panel. It synchronizes player position and block edits. It is not a public internet matchmaking service; reliable internet multiplayer would require a hosted signaling service and STUN/TURN infrastructure.
+The desktop Python edition currently implements its own player controller, streamed voxel world, survival/inventory rules, creatures, SQLite world edits, and experimental LAN synchronization. The browser edition remains in the repository as a separate implementation/reference. Do not assume the two editions share a runtime or save format.
 
-## Offline installation
-NusCraft is a PWA. Open the GitHub Pages URL once while online and let the bundled game download and cache. After that, the installed app can launch offline. A first online visit is required. Browser storage can be cleared by the device/browser, so export/backup support is still recommended for valuable worlds.
+## NUSCraft 5 learning agent
 
-## Publish and build
-GitHub Actions runs the Python creature-model training step, bundles all browser modules with esbuild, and deploys the static PWA to GitHub Pages. Enable Pages with **GitHub Actions** as the source in repository Settings → Pages.
+The goal is to let an AI learn to play **NusCraft itself** through observations, actions, feedback, and stored experience.
+
+The planned connection is a small game-side bridge, not a Minecraft bot protocol:
+
+1. The game exposes a structured observation: player position, health, hunger, nearby blocks, inventory, and nearby creatures.
+2. The agent sends a bounded action: move, turn, jump, mine, place, or interact.
+3. The game applies the action through its existing controller and game systems.
+4. The bridge returns the resulting observation and a reward/event record.
+5. Training stores episodes and evaluates progress against a random-action baseline.
+
+The first milestone should be a safe movement-only task in a dedicated test world. Mining, inventory, crafting, combat, and longer survival tasks come later.
+
+### Important current status
+
+- The Python desktop game has an AI-folder picker in its launcher, but that currently only stores the selected folder path. It does **not** load or control an AI model yet.
+- The browser game has a small creature-behavior script/model; that is not the NUSCraft 5 player-learning agent.
+- The existing NUS AI Persian language model and its checkpoints are a separate project. They must not be modified by this game integration. Reusing that model as a planner is a later experiment, not a prerequisite for movement learning.
+- The bridge and learning loop are planned work; do not describe them as implemented until the code and tests exist.
+
+## World and survival features
+
+The game prototype includes a deterministic procedural voxel world, 16×16 chunks, caves and ore, a nominal 1,000,000 × 1,000,000 block coordinate footprint, 64-block world height, mining and block placement, inventory and crafting, health/hunger/armor, creatures, audio, local world slots, and experimental LAN play. Feature parity differs between browser and desktop editions; see the source and desktop migration notes for exact implementation status.
+
+## Build and run
+
+### Browser/PWA
+The browser build uses Node.js and esbuild. See `package.json` and the GitHub Actions workflow.
+
+### Python desktop
+The Windows desktop runtime uses Python 3.11, Ursina, PySide6, and PyInstaller. Dependencies are listed in `requirements.txt`. The desktop build workflow is `.github/workflows/nuscraft5-windows.yml`.
 
 ## Controls
-Desktop: WASD, Space, mouse look, left click mine/attack, right click place, E inventory, 1–6 hotbar, C quick-save, Esc release pointer.
-Mobile: on-screen movement/jump/mine/place/attack controls; drag on the game view to look around.
 
-## Important limitations
-This is an evolving prototype, not an official Minecraft product or a complete Minecraft-equivalent game. The world is generated procedurally and streamed, but the current chunk renderer, survival catalogue, combat, crafting and LAN networking are early implementations. Not every Minecraft block, item, enchantment, mob, recipe, dimension or survival mechanic is implemented. Public internet multiplayer, server hosting, account systems, advanced pathfinding, full furnace progression, complete armor/tool durability and robust world backup/export remain future work.
+Desktop game controls include WASD movement, Space to jump, mouse look, left click to mine/attack, right click to place, Q to cycle the selected item, E for inventory, and the other shortcuts shown in the in-game help text.
+
+## Limitations
+
+This is an evolving original game prototype, not an official Minecraft product or a complete Minecraft-equivalent game. Browser and desktop editions are separate implementations. Public internet multiplayer, server hosting, complete survival systems, robust world backup/export, and the NUSCraft 5 player-learning bridge remain incomplete.
