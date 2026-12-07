@@ -1,5 +1,9 @@
 name: NusCraft 5 Windows desktop build
 
+concurrency:
+  group: nuscraft5-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
