@@ -26,3 +26,6 @@
 #net-panel textarea{width:100%;resize:vertical;background:#0b1520;color:#e9f4f7;border:1px solid #ffffff44;border-radius:10px;padding:10px;font:11px monospace;direction:ltr}
 #net-panel p{line-height:1.8;color:#c5d5dc}
 #net-panel button{width:auto;min-width:125px;font-size:12px;padding:9px}
+
+#hotbar{pointer-events:auto}
+#touch-controls{gap:4px}
