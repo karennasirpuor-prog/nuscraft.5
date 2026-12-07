@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createCreatures, updateCreatures } from './ai.js';
+import { createSurvival, saveWorld, loadWorld, ITEMS } from './survival.js';
 
 const root=document.querySelector('#game'),loading=document.querySelector('#loading'),menu=document.querySelector('#menu'),help=document.querySelector('#help'),hud=document.querySelector('#hud');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8dc);scene.fog=new THREE.Fog(0x9bc8dc,24,76);
@@ -28,7 +29,15 @@ const creatures=createCreatures(scene,heightAt);
 const keys={};let locked=false,selected=0;const types=['grass','dirt','stone','wood','leaves','brick'],icons=['🟩','🟫','🪨','🪵','🌿','🧱'];const bar=document.querySelector('#hotbar');
 types.forEach((t,i)=>{const s=document.createElement('div');s.className='slot'+(i===0?' active':'');s.innerHTML='<small>'+(i+1)+'</small>'+icons[i];s.onclick=()=>select(i);bar.appendChild(s)});
 function select(i){selected=i;[...bar.children].forEach((e,n)=>e.classList.toggle('active',n===i))}
+
 const ray=new THREE.Raycaster();ray.far=7;let target=null;
+let survival;
+function saveSlot(slot,state){return saveWorld(slot,{survival:{...state,inv:{...state.inv}},edits:{...edits},player:{x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}})}
+async function loadSlot(slot){const d=await loadWorld(slot);if(!d)return null;for(const [k,m] of [...world])removeBlock(m);for(const [k,t] of Object.entries(d.edits||{})){const [x,y,z]=k.split(',').map(Number);if(t)addBlock(x,y,z,t,false);edits[k]=t}if(d.player){player.pos.set(d.player.x,d.player.y,d.player.z);player.yaw=d.player.yaw||0;player.pitch=d.player.pitch||0}return d.survival||null}
+function breakTarget(hit){const mesh=hit.object,type=mesh.userData.type;removeBlock(mesh);if(survival)survival.give(type==='grass'?'dirt':type,1);notify('بلوک شکسته شد')}
+function placeTarget(hit,item){const block=['grass','dirt','stone','wood','leaves','brick','sand'].includes(item)?item:null;if(!block)return notify('این وسیله برای ساخت بلوک نیست');const n=hit.face.normal,p=hit.object.position.clone().add(n),x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(Math.abs(x-player.pos.x)<=1&&Math.abs(z-player.pos.z)<=1&&Math.abs(y-player.pos.y)<=2)return;if(survival?.state.inv[item]>0){addBlock(x,y,z,block);survival.state.inv[item]--;survival.render();notify('بلوک قرار گرفت')}}
+survival=createSurvival({getTarget:()=>{aim();return target},breakBlock:breakTarget,placeBlock:placeTarget,save:saveSlot,load:loadSlot,keys});
+
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects([...world.values()],false);target=hits[0]||null}
 function notify(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),1400)}
 renderer.domElement.addEventListener('click',()=>{if(!locked&&hud.classList.contains('hidden')===false)renderer.domElement.requestPointerLock()});
@@ -36,17 +45,17 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));camera.rotation.set(player.pitch,player.yaw,0,'YXZ')});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(/^Digit[1-6]$/.test(e.code))select(Number(e.code.slice(5))-1);if(e.code==='Space'&&player.onGround){player.vel.y=8.5;player.onGround=false}});
 document.addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('mousedown',e=>{if(!locked)return;aim();if(e.button===0&&target){removeBlock(target.object);notify('بلوک شکسته شد')}if(e.button===2&&target){const n=target.face.normal,p=target.object.position.clone().add(n);const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(Math.abs(x-player.pos.x)>1||Math.abs(z-player.pos.z)>1||Math.abs(y-player.pos.y)>2){addBlock(x,y,z,types[selected]);notify('بلوک قرار گرفت')}}});
+document.addEventListener('mousedown',e=>{if(!locked)return;aim();if(e.button===0&&target){breakTarget(target)}if(e.button===2&&target){placeTarget(target,types[selected])}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelector('#play').onclick=()=>{menu.classList.add('hidden');hud.classList.remove('hidden');renderer.domElement.requestPointerLock();notify('به دنیای NusCraft خوش آمدی!')};
 document.querySelector('#how').onclick=()=>{menu.classList.add('hidden');help.classList.remove('hidden')};document.querySelector('#back').onclick=()=>{help.classList.add('hidden');menu.classList.remove('hidden')};
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'){try{localStorage.setItem('nuscraft-edits',JSON.stringify(edits));localStorage.setItem('nuscraft-player',JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}));notify('دنیای تو ذخیره شد')}catch{notify('ذخیره‌سازی ناموفق بود')}}if(e.code==='Escape'&&locked){document.exitPointerLock();menu.classList.remove('hidden');hud.classList.add('hidden')}});
 function solidAt(x,y,z){return world.has(key(Math.round(x),Math.round(y),Math.round(z)))}
 function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq())move.normalize().multiplyScalar(locked?6.2:0);player.pos.addScaledVector(move,dt);
-player.vel.y-=22*dt;player.pos.y+=player.vel.y*dt;player.onGround=false;
+if(keys.Space&&player.onGround){player.vel.y=8.5;player.onGround=false;keys.Space=false}player.vel.y-=22*dt;player.pos.y+=player.vel.y*dt;player.onGround=false;
 const feet=player.pos.y-1.65;for(let x=Math.floor(player.pos.x-.28);x<=Math.floor(player.pos.x+.28);x++)for(let z=Math.floor(player.pos.z-.28);z<=Math.floor(player.pos.z+.28);z++){const y=Math.floor(feet-.02);if(solidAt(x,y,z)&&player.vel.y<=0){player.pos.y=y+2.66;player.vel.y=0;player.onGround=true}}
 if(player.pos.y< -12){player.pos.set(0,8,7);player.vel.set(0,0,0);notify('دوباره به خشکی برگشتی!')}
-camera.position.copy(player.pos);updateCreatures(creatures,player.pos,dt);saveTick+=dt;if(saveTick>=3){saveTick=0;try{localStorage.setItem('nuscraft-edits',JSON.stringify(edits));localStorage.setItem('nuscraft-player',JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}))}catch{notify('فضای ذخیره‌سازی پر شده است')}}document.querySelector('#coords').textContent=Math.round(player.pos.x)+', '+Math.round(player.pos.z);aim()}
+camera.position.copy(player.pos);updateCreatures(creatures,player.pos,dt);survival?.tick(dt);saveTick+=dt;if(saveTick>=3){saveTick=0;try{localStorage.setItem('nuscraft-edits',JSON.stringify(edits));localStorage.setItem('nuscraft-player',JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch}))}catch{notify('فضای ذخیره‌سازی پر شده است')}}document.querySelector('#coords').textContent=Math.round(player.pos.x)+', '+Math.round(player.pos.z);aim()}
 let prev=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev)/1000,.04);prev=now;update(dt);renderer.render(scene,camera)}requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setTimeout(()=>{loading.style.opacity='0';setTimeout(()=>loading.remove(),550)},900);
