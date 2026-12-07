@@ -162,7 +162,7 @@ class VoxelWorld:
                     continue
                 start = len(vertices)
                 vertices.extend((x+vx, y+vy, z+vz) for vx,vy,vz in corners)
-                triangles.extend(((start,start+1,start+2),(start,start+2,start+3)))
+                triangles.extend(((start,start+2,start+1),(start,start+3,start+2)))
                 colors.extend((tint,tint,tint,tint))
         if not vertices:
             empty = Entity(enabled=False, name=f"chunk-{cx}-{cz}")
@@ -170,7 +170,7 @@ class VoxelWorld:
             return empty
         mesh = Mesh(vertices=vertices, triangles=triangles, colors=colors,
                     mode="triangle", static=True)
-        mesh.generate()
+        mesh.generate_normals(smooth=False)
         entity = Entity(model=mesh, collider="mesh", name=f"chunk-{cx}-{cz}")
         entity.blocks = blocks
         self.solid.update(blocks)
