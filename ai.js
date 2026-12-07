@@ -23,7 +23,7 @@ function brainFlee(distance,approaching,timid){
  const score=brain.weights.reduce((s,w,i)=>s+w*f[i],0);
  return score>=brain.threshold;
 }
-export function updateCreatures(list,player,dt){
+export function updateCreatures(list,player,dt,heightAt){
  for(const c of list){
   const dx=player.x-c.group.position.x,dz=player.z-c.group.position.z,d=Math.hypot(dx,dz);
   const flee=brainFlee(d,dx*c.dir.x+dz*c.dir.z<0,c.timid);
@@ -34,7 +34,7 @@ export function updateCreatures(list,player,dt){
   const speed=c.speed*(flee?1.65:1);
   c.group.position.x+=c.dir.x*speed*dt;c.group.position.z+=c.dir.z*speed*dt;
   c.group.rotation.y=Math.atan2(c.dir.x,c.dir.z);
-  const floor=Math.floor(1.2*Math.sin(c.group.position.x*.19)*Math.cos(c.group.position.z*.16)+.8*Math.sin(c.group.position.z*.28+c.group.position.x*.12));
+  const floor=heightAt?heightAt(Math.floor(c.group.position.x),Math.floor(c.group.position.z)):0;
   c.group.position.y=floor+.1+Math.abs(Math.sin(c.phase*5))*.07;
   c.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(c.phase*7+(i%2)*Math.PI)*.45);
  }
