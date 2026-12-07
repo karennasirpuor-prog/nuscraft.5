@@ -80,10 +80,11 @@ class CreatureSystem:
         for creature in self.creatures:
             creature.body.disable()
 
-    def attack_nearby(self, player, survival) -> str:
+    def attack_nearby(self, player, survival, hostile_only: bool = False) -> str:
         candidates = [
             c for c in self.creatures
-            if c.body.enabled and (c.body.position-player.position).length() < 3.2
+            if c.body.enabled and (not hostile_only or c.hostile)
+            and (c.body.position-player.position).length() < 3.2
         ]
         if not candidates:
             return "موجودی در محدوده حمله نیست"
