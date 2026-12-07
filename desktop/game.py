@@ -162,7 +162,7 @@ def input(key):
     if key == "b":
         if companion is None:
             companion_x, companion_z = player.x + 2, player.z + 2
-            companion_y = terrain_height(round(companion_x), round(companion_z)) + 0.85
+            companion_y = terrain_height(round(companion_x), round(companion_z)) + 0.08
             companion = AICompanion(
                 Vec3(companion_x, companion_y, companion_z), terrain_height,
                 APP_DIR / "nuscraft7_companion_q.json"
@@ -398,7 +398,7 @@ def on_exit():
 world.update_around(spawn_x,spawn_z)
 # Spawn the independent learning companion automatically in every new session.
 companion = AICompanion(
-    Vec3(spawn_x + 2, terrain_height(round(spawn_x + 2), round(spawn_z + 2)) + 0.85, spawn_z + 2),
+    Vec3(spawn_x + 2, terrain_height(round(spawn_x + 2), round(spawn_z + 2)) + 0.08, spawn_z + 2),
     terrain_height, APP_DIR / "nuscraft7_companion_q.json"
 )
 last_chunk = (int(spawn_x // CHUNK_SIZE),int(spawn_z // CHUNK_SIZE))
