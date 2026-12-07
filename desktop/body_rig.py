@@ -46,7 +46,7 @@ class HumanoidRig:
         return pivot
 
     def _make_leg(self, root, side):
-        pivot = Entity(parent=root, position=(0.15 * side, 0.95, 0))
+        pivot = Entity(parent=root, position=(0.15 * side, 0.88, 0))
         self._part(pivot, "cube", (0, -0.22, 0), (0.22, 0.48, 0.23),
                    color.rgb(45, 65, 105))
         knee = Entity(parent=pivot, position=(0, -0.43, 0))
